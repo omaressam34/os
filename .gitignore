@@ -16,5 +16,6 @@ qrc_*.cpp
 .vscode/
 .idea/
 *.user
+*.obj
 Thumbs.db
 Desktop.ini
