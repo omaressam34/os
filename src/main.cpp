@@ -1,0 +1,488 @@
+#define WIN32_LEAN_AND_MEAN
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+
+#include <array>
+#include <algorithm>
+#include <atomic>
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+#pragma comment(lib, "Ws2_32.lib")
+
+namespace {
+constexpr wchar_t kWindowClass[] = L"OSChatSystemsWindow";
+constexpr wchar_t kWindowTitle[] = L"OS Chat Systems";
+constexpr UINT kChatMessage = WM_APP + 1;
+constexpr UINT kStatusMessage = WM_APP + 2;
+constexpr int kPort = 5050;
+constexpr int kHostEdit = 101;
+constexpr int kNameEdit = 102;
+constexpr int kTranscript = 103;
+constexpr int kMessageEdit = 104;
+constexpr int kServerButton = 105;
+constexpr int kConnectButton = 106;
+constexpr int kSharedButton = 107;
+constexpr int kSendButton = 108;
+constexpr int kNameLabel = 109;
+constexpr int kHostLabel = 110;
+constexpr int kPortLabel = 111;
+constexpr LONG kSharedMagic = 0x4F534348; // OSCH
+constexpr std::size_t kMessageCapacity = 64;
+
+struct SharedMessage {
+    wchar_t sender[32];
+    wchar_t text[256];
+};
+
+struct SharedRoom {
+    LONG magic;
+    LONG64 sequence;
+    SharedMessage messages[kMessageCapacity];
+};
+
+HWND g_window = nullptr;
+HWND g_hostEdit = nullptr;
+HWND g_nameEdit = nullptr;
+HWND g_transcript = nullptr;
+HWND g_messageEdit = nullptr;
+HWND g_status = nullptr;
+SOCKET g_listener = INVALID_SOCKET;
+std::atomic<SOCKET> g_client{INVALID_SOCKET};
+std::atomic<bool> g_running{true};
+std::atomic<bool> g_sharedEnabled{false};
+std::mutex g_clientsMutex;
+std::mutex g_clientSendMutex;
+std::vector<SOCKET> g_clients;
+HANDLE g_mapping = nullptr;
+HANDLE g_semaphore = nullptr;
+SharedRoom* g_room = nullptr;
+LONG64 g_lastSequence = 0;
+
+std::wstring WindowText(HWND control) {
+    const int length = GetWindowTextLengthW(control);
+    std::wstring value(static_cast<std::size_t>(length) + 1, L'\0');
+    GetWindowTextW(control, value.data(), length + 1);
+    value.resize(static_cast<std::size_t>(length));
+    return value;
+}
+
+std::string ToUtf8(const std::wstring& value) {
+    if (value.empty()) return {};
+    const int size = WideCharToMultiByte(CP_UTF8, 0, value.c_str(), -1, nullptr, 0, nullptr, nullptr);
+    if (size <= 1) return {};
+    std::string result(static_cast<std::size_t>(size), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, value.c_str(), -1, result.data(), size, nullptr, nullptr);
+    result.resize(static_cast<std::size_t>(size - 1));
+    return result;
+}
+
+std::wstring FromUtf8(const char* value, int length) {
+    if (length <= 0) return {};
+    const int size = MultiByteToWideChar(CP_UTF8, 0, value, length, nullptr, 0);
+    if (size <= 0) return L"[message decoding error]";
+    std::wstring result(static_cast<std::size_t>(size), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, value, length, result.data(), size);
+    return result;
+}
+
+void PostText(UINT message, std::wstring text) {
+    if (!g_running.load() || !g_window) return;
+    auto* copy = new std::wstring(std::move(text));
+    if (!PostMessageW(g_window, message, 0, reinterpret_cast<LPARAM>(copy))) delete copy;
+}
+
+void AppendLine(const std::wstring& line) {
+    const int end = GetWindowTextLengthW(g_transcript);
+    SendMessageW(g_transcript, EM_SETSEL, end, end);
+    SendMessageW(g_transcript, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>((line + L"\r\n").c_str()));
+}
+
+void SetStatus(const std::wstring& text) {
+    SetWindowTextW(g_status, text.c_str());
+}
+
+void RemoveClient(SOCKET client) {
+    std::lock_guard<std::mutex> lock(g_clientsMutex);
+    const auto it = std::find(g_clients.begin(), g_clients.end(), client);
+    if (it != g_clients.end()) {
+        g_clients.erase(it);
+        shutdown(client, SD_BOTH);
+        closesocket(client);
+    }
+}
+
+bool SendAll(SOCKET socket, const char* data, std::size_t size) {
+    std::size_t sent = 0;
+    while (sent < size) {
+        const int result = send(socket, data + sent, static_cast<int>(size - sent), 0);
+        if (result <= 0) return false;
+        sent += static_cast<std::size_t>(result);
+    }
+    return true;
+}
+
+void Broadcast(const std::string& line) {
+    std::lock_guard<std::mutex> lock(g_clientsMutex);
+    for (auto it = g_clients.begin(); it != g_clients.end();) {
+        const SOCKET client = *it;
+        if (!SendAll(client, line.data(), line.size())) {
+            shutdown(client, SD_BOTH);
+            closesocket(client);
+            it = g_clients.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void ClientWorker(SOCKET client) {
+    std::array<char, 1024> buffer{};
+    std::string pending;
+    while (g_running.load()) {
+        const int received = recv(client, buffer.data(), static_cast<int>(buffer.size()), 0);
+        if (received <= 0) break;
+        pending.append(buffer.data(), static_cast<std::size_t>(received));
+        std::size_t newline = 0;
+        while ((newline = pending.find('\n')) != std::string::npos) {
+            std::string line = pending.substr(0, newline);
+            pending.erase(0, newline + 1);
+            PostText(kChatMessage, FromUtf8(line.data(), static_cast<int>(line.size())));
+            line.push_back('\n');
+            Broadcast(line);
+        }
+        if (pending.size() > 4096) pending.clear();
+    }
+    RemoveClient(client);
+    PostText(kStatusMessage, L"A network client disconnected.");
+}
+
+void ServerWorker() {
+    SOCKET listener = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (listener == INVALID_SOCKET) {
+        PostText(kStatusMessage, L"Could not create the TCP server socket.");
+        return;
+    }
+    g_listener = listener;
+    BOOL reuse = TRUE;
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_port = htons(kPort);
+    address.sin_addr.s_addr = htonl(INADDR_ANY);
+    if (bind(listener, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == SOCKET_ERROR ||
+        listen(listener, SOMAXCONN) == SOCKET_ERROR) {
+        PostText(kStatusMessage, L"Could not bind port 5050. Is another server already using it?");
+        closesocket(listener);
+        g_listener = INVALID_SOCKET;
+        return;
+    }
+    PostText(kStatusMessage, L"TCP server listening on port 5050.");
+    while (g_running.load()) {
+        SOCKET client = accept(listener, nullptr, nullptr);
+        if (client == INVALID_SOCKET) {
+            if (g_running.load()) PostText(kStatusMessage, L"The server stopped accepting connections.");
+            break;
+        }
+        {
+            std::lock_guard<std::mutex> lock(g_clientsMutex);
+            g_clients.push_back(client);
+        }
+        PostText(kStatusMessage, L"A network client connected.");
+        std::thread(ClientWorker, client).detach();
+    }
+    g_listener = INVALID_SOCKET;
+}
+
+void ClientWorker(std::wstring host) {
+    addrinfo hints{};
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_protocol = IPPROTO_TCP;
+    addrinfo* addresses = nullptr;
+    const std::string hostUtf8 = ToUtf8(host);
+    const std::string port = std::to_string(kPort);
+    if (getaddrinfo(hostUtf8.c_str(), port.c_str(), &hints, &addresses) != 0) {
+        PostText(kStatusMessage, L"Could not resolve the server address.");
+        return;
+    }
+    SOCKET client = INVALID_SOCKET;
+    for (addrinfo* current = addresses; current && g_running.load(); current = current->ai_next) {
+        client = socket(current->ai_family, current->ai_socktype, current->ai_protocol);
+        if (client != INVALID_SOCKET && connect(client, current->ai_addr, static_cast<int>(current->ai_addrlen)) == 0) break;
+        if (client != INVALID_SOCKET) closesocket(client);
+        client = INVALID_SOCKET;
+    }
+    freeaddrinfo(addresses);
+    if (client == INVALID_SOCKET) {
+        PostText(kStatusMessage, L"Connection failed. Check the server address and port 5050.");
+        return;
+    }
+    g_client.store(client);
+    PostText(kStatusMessage, L"Connected to the TCP chat server.");
+    std::array<char, 1024> buffer{};
+    std::string pending;
+    while (g_running.load()) {
+        const int received = recv(client, buffer.data(), static_cast<int>(buffer.size()), 0);
+        if (received <= 0) break;
+        pending.append(buffer.data(), static_cast<std::size_t>(received));
+        std::size_t newline = 0;
+        while ((newline = pending.find('\n')) != std::string::npos) {
+            const std::string line = pending.substr(0, newline);
+            pending.erase(0, newline + 1);
+            PostText(kChatMessage, FromUtf8(line.data(), static_cast<int>(line.size())));
+        }
+        if (pending.size() > 4096) pending.clear();
+    }
+    SOCKET expected = client;
+    if (g_client.compare_exchange_strong(expected, INVALID_SOCKET)) {
+        shutdown(client, SD_BOTH);
+        closesocket(client);
+    }
+    PostText(kStatusMessage, L"Disconnected from the TCP chat server.");
+}
+
+bool StartSharedRoom() {
+    g_mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
+                                   static_cast<DWORD>(sizeof(SharedRoom)), L"Local\\OSChatSystemsRoomV1");
+    if (!g_mapping) return false;
+    const bool alreadyExisted = GetLastError() == ERROR_ALREADY_EXISTS;
+    g_room = static_cast<SharedRoom*>(MapViewOfFile(g_mapping, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(SharedRoom)));
+    if (!g_room) return false;
+    g_semaphore = CreateSemaphoreW(nullptr, 1, 1, L"Local\\OSChatSystemsSemaphoreV1");
+    if (!g_semaphore || WaitForSingleObject(g_semaphore, INFINITE) != WAIT_OBJECT_0) return false;
+    if (!alreadyExisted || g_room->magic != kSharedMagic) {
+        ZeroMemory(g_room, sizeof(SharedRoom));
+        g_room->magic = kSharedMagic;
+    }
+    g_lastSequence = g_room->sequence;
+    ReleaseSemaphore(g_semaphore, 1, nullptr);
+    g_sharedEnabled = true;
+    SetTimer(g_window, 1, 200, nullptr);
+    return true;
+}
+
+void PollSharedRoom() {
+    if (!g_sharedEnabled.load() || !g_room || !g_semaphore) return;
+    if (WaitForSingleObject(g_semaphore, 0) != WAIT_OBJECT_0) return;
+    const LONG64 latest = g_room->sequence;
+    const LONG64 firstSequence = (latest - g_lastSequence > static_cast<LONG64>(kMessageCapacity))
+        ? latest - static_cast<LONG64>(kMessageCapacity) + 1 : g_lastSequence + 1;
+    std::vector<std::wstring> received;
+    for (LONG64 sequence = firstSequence; sequence <= latest; ++sequence) {
+        const SharedMessage& message = g_room->messages[static_cast<std::size_t>((sequence - 1) % kMessageCapacity)];
+        received.emplace_back(std::wstring(message.sender) + L": " + message.text);
+    }
+    g_lastSequence = latest;
+    ReleaseSemaphore(g_semaphore, 1, nullptr);
+    for (const auto& line : received) PostText(kChatMessage, line);
+}
+
+bool SendSharedMessage(const std::wstring& sender, const std::wstring& text, LONG64& writtenSequence) {
+    if (!g_room || !g_semaphore || WaitForSingleObject(g_semaphore, INFINITE) != WAIT_OBJECT_0) return false;
+    const LONG64 sequence = ++g_room->sequence;
+    SharedMessage& message = g_room->messages[static_cast<std::size_t>((sequence - 1) % kMessageCapacity)];
+    wcsncpy_s(message.sender, sender.c_str(), _TRUNCATE);
+    wcsncpy_s(message.text, text.c_str(), _TRUNCATE);
+    writtenSequence = sequence;
+    ReleaseSemaphore(g_semaphore, 1, nullptr);
+    return true;
+}
+
+void CreateControls(HWND window) {
+    const HFONT font = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
+    auto control = [&](DWORD exStyle, const wchar_t* type, const wchar_t* text, DWORD style, int id) {
+        HWND handle = CreateWindowExW(exStyle, type, text, style, 0, 0, 0, 0, window,
+                                      reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), nullptr, nullptr);
+        SendMessageW(handle, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
+        return handle;
+    };
+    control(0, L"STATIC", L"Name", WS_CHILD | WS_VISIBLE, kNameLabel);
+    g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kNameEdit);
+    control(0, L"STATIC", L"Server address", WS_CHILD | WS_VISIBLE, kHostLabel);
+    g_hostEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"127.0.0.1", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kHostEdit);
+    control(0, L"STATIC", L"Port: 5050", WS_CHILD | WS_VISIBLE, kPortLabel);
+    control(0, L"BUTTON", L"Start TCP Server", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kServerButton);
+    control(0, L"BUTTON", L"Connect", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kConnectButton);
+    control(0, L"BUTTON", L"Start Shared Memory Chat", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kSharedButton);
+    g_status = control(0, L"STATIC", L"Choose a chat mode to begin.", WS_CHILD | WS_VISIBLE, 0);
+    g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
+                           ES_READONLY | WS_VSCROLL, kTranscript);
+    g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kMessageEdit);
+    control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, kSendButton);
+}
+
+void LayoutControls(HWND window) {
+    RECT client{};
+    GetClientRect(window, &client);
+    const int width = client.right;
+    const int height = client.bottom;
+    constexpr int margin = 12;
+    constexpr int row = 28;
+    constexpr int gap = 8;
+    const int labelY = margin;
+    MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + 5, 38, 20, TRUE);
+    MoveWindow(g_nameEdit, margin + 42, labelY, 120, row, TRUE);
+    MoveWindow(GetDlgItem(window, kHostLabel), margin + 174, labelY + 5, 94, 20, TRUE);
+    MoveWindow(g_hostEdit, margin + 272, labelY, 150, row, TRUE);
+    MoveWindow(GetDlgItem(window, kPortLabel), margin + 432, labelY + 5, 75, 20, TRUE);
+    int buttonY = margin + row + gap;
+    MoveWindow(GetDlgItem(window, kServerButton), margin, buttonY, 150, 30, TRUE);
+    MoveWindow(GetDlgItem(window, kConnectButton), margin + 158, buttonY, 100, 30, TRUE);
+    MoveWindow(GetDlgItem(window, kSharedButton), margin + 266, buttonY, 220, 30, TRUE);
+    MoveWindow(g_status, margin, buttonY + 36, width - 2 * margin, 22, TRUE);
+    const int transcriptY = buttonY + 64;
+    const int bottomRow = 40;
+    MoveWindow(g_transcript, margin, transcriptY, width - 2 * margin, height - transcriptY - bottomRow - margin, TRUE);
+    MoveWindow(g_messageEdit, margin, height - bottomRow - margin, width - 2 * margin - 96, bottomRow, TRUE);
+    MoveWindow(GetDlgItem(window, kSendButton), width - margin - 88, height - bottomRow - margin, 88, bottomRow, TRUE);
+}
+
+void Shutdown() {
+    if (!g_running.exchange(false)) return;
+    KillTimer(g_window, 1);
+    if (g_listener != INVALID_SOCKET) {
+        shutdown(g_listener, SD_BOTH);
+        closesocket(g_listener);
+        g_listener = INVALID_SOCKET;
+    }
+    const SOCKET clientSocket = g_client.exchange(INVALID_SOCKET);
+    if (clientSocket != INVALID_SOCKET) {
+        shutdown(clientSocket, SD_BOTH);
+        closesocket(clientSocket);
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_clientsMutex);
+        for (SOCKET client : g_clients) {
+            shutdown(client, SD_BOTH);
+            closesocket(client);
+        }
+        g_clients.clear();
+    }
+    g_sharedEnabled = false;
+    if (g_room) UnmapViewOfFile(g_room);
+    if (g_mapping) CloseHandle(g_mapping);
+    if (g_semaphore) CloseHandle(g_semaphore);
+    WSACleanup();
+}
+
+LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
+    switch (message) {
+    case WM_CREATE:
+        g_window = window;
+        CreateControls(window);
+        return 0;
+    case WM_SIZE:
+        LayoutControls(window);
+        return 0;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case kServerButton:
+            std::thread(ServerWorker).detach();
+            EnableWindow(GetDlgItem(window, kServerButton), FALSE);
+            return 0;
+        case kConnectButton:
+            if (g_client.load() == INVALID_SOCKET) {
+                EnableWindow(GetDlgItem(window, kConnectButton), FALSE);
+                const std::wstring host = WindowText(g_hostEdit);
+                std::thread([host] { ClientWorker(host); }).detach();
+            }
+            return 0;
+        case kSharedButton:
+            if (g_sharedEnabled.load()) {
+                SetStatus(L"Shared-memory chat is active. Open another copy of this app to chat locally.");
+            } else if (StartSharedRoom()) {
+                SetStatus(L"Shared-memory chat is active. Open another copy of this app to chat locally.");
+            } else {
+                SetStatus(L"Could not initialize the shared-memory room or semaphore.");
+            }
+            return 0;
+        case kSendButton: {
+            const std::wstring text = WindowText(g_messageEdit);
+            const std::wstring sender = WindowText(g_nameEdit);
+            if (text.empty()) return 0;
+            const std::wstring name = sender.empty() ? L"Guest" : sender;
+            const std::wstring display = name + L": " + text;
+            const std::string wire = ToUtf8(display) + "\n";
+            if (g_sharedEnabled.load()) {
+                LONG64 writtenSequence = 0;
+                if (SendSharedMessage(name, text, writtenSequence)) {
+                    AppendLine(L"You: " + text);
+                    g_lastSequence = writtenSequence;
+                }
+            } else if (g_client.load() != INVALID_SOCKET) {
+                std::lock_guard<std::mutex> lock(g_clientSendMutex);
+                if (!SendAll(g_client.load(), wire.data(), wire.size()))
+                    SetStatus(L"Sending failed; check the network connection.");
+                else SetStatus(L"Message sent to the server.");
+            } else {
+                SetStatus(L"Start or connect a TCP server, or start shared-memory chat first.");
+            }
+            SetWindowTextW(g_messageEdit, L"");
+            return 0;
+        }
+        }
+        break;
+    case WM_TIMER:
+        if (wParam == 1) PollSharedRoom();
+        return 0;
+    case kChatMessage: {
+        std::unique_ptr<std::wstring> text(reinterpret_cast<std::wstring*>(lParam));
+        if (text) AppendLine(*text);
+        return 0;
+    }
+    case kStatusMessage: {
+        std::unique_ptr<std::wstring> text(reinterpret_cast<std::wstring*>(lParam));
+        if (text) {
+            SetStatus(*text);
+            if (*text == L"Connection failed. Check the server address and port 5050." ||
+                *text == L"Disconnected from the TCP chat server.")
+                EnableWindow(GetDlgItem(window, kConnectButton), TRUE);
+        }
+        return 0;
+    }
+    case WM_DESTROY:
+        Shutdown();
+        PostQuitMessage(0);
+        return 0;
+    }
+    return DefWindowProcW(window, message, wParam, lParam);
+}
+} // namespace
+
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
+    WSADATA winsock{};
+    if (WSAStartup(MAKEWORD(2, 2), &winsock) != 0) {
+        MessageBoxW(nullptr, L"Windows Sockets could not be initialized.", kWindowTitle, MB_ICONERROR);
+        return 1;
+    }
+    WNDCLASSW windowClass{};
+    windowClass.lpfnWndProc = WindowProcedure;
+    windowClass.hInstance = instance;
+    windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+    windowClass.lpszClassName = kWindowClass;
+    if (!RegisterClassW(&windowClass)) {
+        WSACleanup();
+        return 1;
+    }
+    HWND window = CreateWindowExW(0, kWindowClass, kWindowTitle, WS_OVERLAPPEDWINDOW,
+                                  CW_USEDEFAULT, CW_USEDEFAULT, 760, 520, nullptr, nullptr, instance, nullptr);
+    if (!window) {
+        WSACleanup();
+        return 1;
+    }
+    ShowWindow(window, showCommand);
+    UpdateWindow(window);
+    MSG message{};
+    while (GetMessageW(&message, nullptr, 0, 0) > 0) {
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
+    return static_cast<int>(message.wParam);
+}

@@ -3,13 +3,14 @@
 ## Technology
 
 - C++17
-- Qt 6 Widgets for the graphical interface
-- CMake for configuration and builds
-- Qt networking and IPC APIs to keep the project usable on the team's target operating system
+- Win32 API for the graphical interface
+- WinSock TCP sockets and C++ threads for network chat
+- Windows file mapping and a named Windows semaphore for local IPC
+- CMake or the included Visual Studio build script
 
 ## Network chat: TCP sockets and multithreading
 
-- A TCP server accepts multiple client connections.
+- A TCP server accepts multiple client connections on port `5050`.
 - Each connected client is handled concurrently so one slow client does not block the others.
 - Messages include a sender identity and message text, and the server relays them to connected clients.
 - The UI displays connection state, incoming messages, and a message input area.
@@ -17,7 +18,7 @@
 
 ## Local chat: shared memory and synchronization
 
-- Two or more local client processes attach to the same shared chat buffer.
+- Two or more local app processes attach to the same named shared chat buffer.
 - A bounded message queue in shared memory holds sender and message data.
 - Semaphore-based synchronization protects queue updates and coordinates readers and writers.
 - The UI reports when another local client sends a message.
@@ -32,6 +33,6 @@
 5. Capture screenshots, write the implementation guide, and record the demonstration.
 6. Prepare the required Moodle ZIP and check that each team member can explain their contribution.
 
-## Portability note
+## Platform and current limitations
 
-Qt provides cross-platform interfaces for TCP, shared memory, and system semaphores. Exact build and runtime steps will be documented for the operating system used by the team. The chosen IPC API must still demonstrate actual shared-memory communication and explicit synchronization, as required by the assignment.
+The current implementation targets Windows because that is the development environment. The shared room is available to processes in the same Windows session. Network clients on other computers may need an inbound firewall rule for TCP port `5050`; only allow it on a trusted private network. The current single-file implementation is a first working milestone and can be split into modules as features stabilize.

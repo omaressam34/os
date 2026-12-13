@@ -1,6 +1,6 @@
 # OS Chat Systems
 
-A C++ course project demonstrating two operating-system communication models through simple graphical chat applications.
+A C++ course project demonstrating two operating-system communication models through a simple Windows graphical chat application.
 
 ## Project requirements
 
@@ -9,18 +9,30 @@ The project will include two chat systems:
 1. **Network chat** using TCP sockets and multithreading. Clients must be able to communicate over a network, including from different machines.
 2. **Local shared-memory chat** using shared memory and synchronization primitives such as semaphores. Users communicate on the same machine.
 
-Both systems will provide a straightforward graphical user interface. The implementation will use C++ and Qt Widgets, with CMake for building.
+Both systems provide a straightforward graphical user interface. The current implementation uses C++17 and native Windows APIs, with CMake support.
+
+## Current implementation
+
+- **TCP mode:** Start a server on port `5050`, then connect clients by entering the server computer's IPv4 address. Each accepted client is served on its own thread.
+- **Shared-memory mode:** Start this mode in two copies of the app on the same Windows session. The processes share a fixed-size message ring buffer, guarded by a named Windows semaphore.
+- **UI:** Enter a display name and message in the window. The transcript shows network and local chat activity.
+
+This is an initial implementation. Network testing across separate computers, error handling, and the project documentation/demo still need to be completed.
+
+## Build on Windows
+
+Visual Studio 2022 with the Desktop development with C++ workload is required. Run `build.bat` from this directory; the executable is written to `build/os-chat.exe`. Alternatively, configure with CMake and build using Visual Studio 2022.
 
 ## Planned structure
 
-- `src/network_chat/` — TCP server, client networking, and per-client worker threads.
-- `src/shared_memory_chat/` — shared chat buffer and semaphore-based synchronization.
-- `src/ui/` — reusable Qt Widgets interface.
+- `src/main.cpp` — Win32 UI, TCP server/client, and shared-memory chat implementation.
+- `CMakeLists.txt` — CMake build definition.
+- `build.bat` — convenient build script for Visual Studio 2022.
 - `docs/` — architecture notes, build instructions, screenshots, and project documentation.
 
 ## Build status
 
-The repository currently contains the project plan and documentation scaffold. Implementation and build instructions will be added as the application is developed.
+The first functional implementation is in progress. See the build instructions above.
 
 ## Team and course deliverables
 
