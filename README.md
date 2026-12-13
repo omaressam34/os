@@ -17,11 +17,26 @@ Both systems provide a straightforward graphical user interface. The current imp
 - **Shared-memory mode:** Start this mode in two copies of the app on the same Windows session. The processes share a fixed-size message ring buffer, guarded by a named Windows semaphore.
 - **UI:** Enter a display name and message in the window. The transcript shows network and local chat activity.
 
-This is an initial implementation. Network testing across separate computers, error handling, and the project documentation/demo still need to be completed.
+This is an initial implementation. A local TCP broadcast check with two clients succeeded. The graphical client flow and communication between separate computers still need to be checked; see [testing notes](docs/TESTING.md).
 
 ## Build on Windows
 
 Visual Studio 2022 with the Desktop development with C++ workload is required. Run `build.bat` from this directory; the executable is written to `build/os-chat.exe`. Alternatively, configure with CMake and build using Visual Studio 2022.
+
+## Run the chat modes
+
+### TCP network chat
+
+1. Open one copy of the app and select **Start TCP Server**.
+2. Open another copy, enter the server's address (`127.0.0.1` for the same computer), and select **Connect**.
+3. Open more client copies as needed. Type a message and select **Send**.
+4. For another computer, use the server computer's private IPv4 address and allow inbound TCP port `5050` on a trusted private network if Windows Firewall prompts.
+
+### Shared-memory chat
+
+1. Open two copies of the app on the same Windows session.
+2. Select **Start Shared Memory Chat** in both copies.
+3. Type a message in either copy and select **Send**.
 
 ## Planned structure
 

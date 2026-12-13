@@ -409,17 +409,17 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             const std::wstring name = sender.empty() ? L"Guest" : sender;
             const std::wstring display = name + L": " + text;
             const std::string wire = ToUtf8(display) + "\n";
-            if (g_sharedEnabled.load()) {
+            if (g_client.load() != INVALID_SOCKET) {
+                std::lock_guard<std::mutex> lock(g_clientSendMutex);
+                if (!SendAll(g_client.load(), wire.data(), wire.size()))
+                    SetStatus(L"Sending failed; check the network connection.");
+                else SetStatus(L"Message sent to the server.");
+            } else if (g_sharedEnabled.load()) {
                 LONG64 writtenSequence = 0;
                 if (SendSharedMessage(name, text, writtenSequence)) {
                     AppendLine(L"You: " + text);
                     g_lastSequence = writtenSequence;
                 }
-            } else if (g_client.load() != INVALID_SOCKET) {
-                std::lock_guard<std::mutex> lock(g_clientSendMutex);
-                if (!SendAll(g_client.load(), wire.data(), wire.size()))
-                    SetStatus(L"Sending failed; check the network connection.");
-                else SetStatus(L"Message sent to the server.");
             } else {
                 SetStatus(L"Start or connect a TCP server, or start shared-memory chat first.");
             }
@@ -443,6 +443,9 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             if (*text == L"Connection failed. Check the server address and port 5050." ||
                 *text == L"Disconnected from the TCP chat server.")
                 EnableWindow(GetDlgItem(window, kConnectButton), TRUE);
+            if (*text == L"Could not bind port 5050. Is another server already using it?" ||
+                *text == L"Could not create the TCP server socket.")
+                EnableWindow(GetDlgItem(window, kServerButton), TRUE);
         }
         return 0;
     }
