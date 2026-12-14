@@ -24,12 +24,11 @@
 - The UI reports when another local client sends a message.
 - Demonstration: start separate client processes on one computer and exchange messages.
 
-## Remaining milestones
+## Final verification and delivery
 
-1. Verify the GUI send and receive flow in both chat modes.
-2. Verify TCP communication between two separate computers on a trusted network.
-3. Capture screenshots, finish the implementation guide, and record the demonstration.
-4. Prepare the required Moodle ZIP and ensure each team member can explain their contribution.
+- Local GUI flow for TCP and shared-memory mode has been checked; screenshots and implementation notes are included under `docs/`.
+- Test TCP communication between two separate computers on a trusted network before claiming the cross-machine requirement is verified.
+- Record the required demonstration, prepare the Moodle ZIP with the required materials, and ensure each team member can explain their contribution.
 
 ## Platform and current limitations
 

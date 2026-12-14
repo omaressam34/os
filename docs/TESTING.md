@@ -1,24 +1,46 @@
-# Verification notes
+# Verification Notes
 
-## Checks completed
+These notes distinguish checks performed on the current Windows build from requirements that still need a physical second-computer demonstration or team recording. Local tests do not claim to prove behavior on every Windows configuration.
 
-- Built the current Windows GUI executable with the Visual Studio 2022 C++ compiler; the build completed without compiler warnings or errors.
-- Started the current app's TCP server through its `--server` startup option.
-- Connected two independent local TCP clients. Messages from either client were received by both clients, including the sender.
-- Verified that a TCP line split across two network writes is buffered until its newline arrives.
-- Verified Arabic UTF-8 delivery and a long 900-character payload to both clients.
-- Verified that lines over 4096 bytes are dropped while the connection remains usable.
-- Sent 20 messages concurrently from two TCP clients; both clients received the complete set without missing messages.
-- Closed one client, connected a replacement, and verified that chat continued for the remaining and replacement clients.
-- Started two app processes in `--shared` mode. A separate process opened the app's named mapping and semaphore, wrote an Arabic test record, and confirmed that starting the second app did not reset the shared room or erase the record.
-- Ran two independent shared-memory writers concurrently for 200 total updates; the sequence counter had no lost increments.
-- The app limits names and message length so a single UI message stays within the current line protocol and shared-memory slot sizes.
+## Build
 
-## Still to verify
+- Built `src/main.cpp` with the Visual Studio 2022 C++ compiler using C++17 and `/W4`; the build completed with no warnings or errors.
 
-- Send messages through two instances of the application's own TCP GUI client and capture screenshots.
-- Verify the app's Send button and transcript update end to end in shared-memory mode, then capture screenshots.
-- Test the latest build across two separate computers on a trusted network and document any Windows Firewall setup.
-- Verify graceful window-close behavior while the TCP server and client threads are active.
+## TCP server and protocol
 
-The local TCP check verifies server accept/broadcast behavior; it does not replace testing the complete GUI workflow or the separate-machine requirement.
+- Started the app's TCP server on port `5050` and connected two independent local TCP clients.
+- Confirmed that messages were broadcast to both clients, including the sender.
+- Confirmed that a message split across network writes is held until its newline delimiter arrives.
+- Confirmed delivery of Arabic UTF-8 text and a 900-character message.
+- Confirmed that a line larger than 4096 bytes is discarded and the connection remains usable.
+- Sent 20 messages concurrently from two clients; both clients received the complete set.
+- Disconnected a client, connected a replacement, and confirmed the server continued relaying messages.
+- Closed the server while a client was connected; the client observed the connection close and port `5050` was released.
+
+## GUI integration
+
+- Ran the app's own GUI server and connected a separate GUI client. Sent a message from the client and confirmed it appeared in both app transcripts.
+- Ran the GUI client against a temporary local echo peer and confirmed a message containing Arabic text appeared in the GUI transcript.
+- In shared-memory GUI mode, wrote a record from a separate local process and confirmed the GUI transcript displayed it.
+- Sent a message using the shared-memory GUI Send button and confirmed a separate process could read the expected record from the named mapping.
+- Screenshots of the TCP GUI and shared-memory GUI are in `docs/screenshots/`.
+
+## Shared-memory IPC
+
+- Started two app processes in `--shared` mode. A separate process opened the named mapping and semaphore, wrote an Arabic test record, and confirmed that starting the second app did not reset the shared room.
+- Ran two independent shared-memory writers for 200 total updates under the named semaphore; the sequence counter showed no lost increments.
+
+## Remaining before Moodle submission
+
+- Run the current executable on a second physical computer over a trusted network and confirm both directions of TCP chat. Record any firewall setup needed. Testing two local processes is not a substitute for this requirement.
+- Record the required demonstration video showing both chat modes. The screenshots in this repository are documentation images, not a replacement for the video.
+- Add the real five team members and accurately identify each member's implementation contribution in the documentation/video as required by the course.
+- Prepare and inspect the final Moodle ZIP containing the source, documentation, screenshots, and recorded video.
+- Attend the mandatory face-to-face project discussion.
+
+## Known limitations
+
+- TCP mode uses IPv4 and fixed port `5050`.
+- TCP traffic has no encryption or authentication. Use only a trusted private LAN for the demonstration.
+- Shared memory only works between processes in the same Windows session, and the chat history is transient.
+- The app is an educational prototype, not a production messaging service.

@@ -1,62 +1,71 @@
 # OS Chat Systems
 
-A C++ course project demonstrating two operating-system communication models through a simple Windows graphical chat application.
+A C++17 Windows desktop project demonstrating two operating-systems communication models through a simple graphical chat application.
 
-## Project requirements
+## Implemented systems
 
-The project will include two chat systems:
+- **TCP chat:** a multithreaded server accepts multiple clients over IPv4 and broadcasts UTF-8 messages. Clients can run on the same computer or connect over a trusted local network.
+- **Shared-memory chat:** app instances in the same Windows session exchange messages through a named shared-memory ring buffer protected by a named semaphore.
+- **GUI:** start either mode, enter a display name, send messages, and view the transcript and connection status.
 
-1. **Network chat** using TCP sockets and multithreading. Clients must be able to communicate over a network, including from different machines.
-2. **Local shared-memory chat** using shared memory and synchronization primitives such as semaphores. Users communicate on the same machine.
+The project uses native Win32 and WinSock APIs. It currently targets Windows.
 
-Both systems provide a straightforward graphical user interface. The current implementation uses C++17 and native Windows APIs, with CMake support.
+## Screenshots
 
-## Current implementation
+**TCP chat GUI**
 
-- **TCP mode:** Start a server on port `5050`, then connect clients by entering the server computer's IPv4 address. Each accepted client is served on its own thread.
-- **Shared-memory mode:** Start this mode in two copies of the app on the same Windows session. The processes share a fixed-size message ring buffer, guarded by a named Windows semaphore.
-- **UI:** Enter a display name and message in the window. The transcript shows network and local chat activity.
+![TCP chat application](docs/screenshots/tcp-client-gui.jpg)
 
-This is an initial implementation. Local TCP broadcasts and the shared-memory IPC layer have been checked; the complete GUI workflows and communication between separate computers still need to be demonstrated. See [testing notes](docs/TESTING.md).
+**Shared-memory chat GUI**
 
-**Network note:** messages currently have no encryption or authentication. Use TCP mode only on a trusted private network for the course demonstration; do not expose port `5050` to the public internet.
+![Shared-memory chat application](docs/screenshots/shared-memory-gui.jpg)
 
-## Build on Windows
+## Build
 
-Visual Studio 2022 with the Desktop development with C++ workload is required. Run `build.bat` from this directory; the executable is written to `build/os-chat.exe`. Alternatively, configure with CMake and build using Visual Studio 2022.
+Install Visual Studio 2022 with the **Desktop development with C++** workload, then run `build.bat` from this directory. The executable is written to `build/os-chat.exe`.
 
-## Run the chat modes
+Alternatively, configure the project with CMake 3.21+ and build with Visual Studio:
 
-### TCP network chat
+```powershell
+cmake -S . -B build-cmake
+cmake --build build-cmake --config Release
+```
 
-1. Open one copy of the app and select **Start TCP Server**.
-2. Open another copy, enter the server's address (`127.0.0.1` for the same computer), and select **Connect**.
-3. Open more client copies as needed. Type a message and select **Send**.
-4. For another computer, use the server computer's private IPv4 address and allow inbound TCP port `5050` on a trusted private network if Windows Firewall prompts.
+## Run TCP chat
 
-For a demonstration or a dedicated server window, launch `build\os-chat.exe --server` to start listening automatically. `build\os-chat.exe --shared` opens directly into shared-memory mode.
+1. Start one copy of `build\os-chat.exe` and select **Start TCP Server**, or launch `build\os-chat.exe --server` to start the server automatically.
+2. Start one or more additional copies. Enter a display name, use `127.0.0.1` for same-computer testing or the server computer's private IPv4 address for LAN testing, then select **Connect**.
+3. Type a message and select **Send**. The server relays it to all connected clients, including the sender.
 
-### Shared-memory chat
+For LAN testing, allow inbound TCP port `5050` on a trusted private network if Windows Firewall prompts. Do not expose this prototype to the public internet: traffic is not encrypted and clients are not authenticated.
 
-1. Open two copies of the app on the same Windows session.
-2. Select **Start Shared Memory Chat** in both copies.
-3. Type a message in either copy and select **Send**.
+## Run shared-memory chat
 
-## Repository layout
+1. Start two copies of `build\os-chat.exe`, or launch each with `build\os-chat.exe --shared`.
+2. Select **Start Shared Memory Chat** in each window if it did not start automatically.
+3. Send a message from either window. Each instance polls the shared ring buffer and displays new messages.
 
-- `src/main.cpp` — Win32 UI, TCP server/client, and shared-memory chat implementation.
+Shared-memory chat is limited to processes in the same Windows session. It does not save chat history to disk.
+
+## Project files
+
+- `src/main.cpp` — Win32 UI, TCP server/client and shared-memory implementation.
+- `build.bat` — Visual Studio command-line build script.
 - `CMakeLists.txt` — CMake build definition.
-- `build.bat` — convenient build script for Visual Studio 2022.
-- `docs/` — architecture notes, build instructions, screenshots, and project documentation.
+- `docs/ARCHITECTURE.md` — system design and communication flows.
+- `docs/IMPLEMENTATION.md` — implementation details and current limits.
+- `docs/TESTING.md` — verification evidence and remaining external checks.
+- `docs/DEMO_SCRIPT.md` — suggested flow for the required demo recording.
+- `docs/FINAL_SUBMISSION_CHECKLIST.md` — course deliverables and handoff checklist.
 
-## Current status
+## Verification status
 
-The Windows build completes successfully. TCP fan-out, message framing, Arabic text, and a long payload have been checked with two local clients. Two shared-mode app processes successfully opened the same mapping and semaphore. The app's GUI send/receive flow in both modes and networking between separate computers remain to be demonstrated.
+The current Windows build succeeds. Local TCP, GUI TCP messaging, UTF-8 Arabic text, concurrent clients, disconnect/reconnect, and shared-memory IPC behavior have been checked. The remaining course-specific checks and recording tasks are listed in [the testing notes](docs/TESTING.md) and [submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md). Do not treat this repository as the Moodle submission ZIP until those items are completed.
 
-## Team and course deliverables
+## Course deliverables
 
-The course submission requires source code, documentation with implementation details and screenshots, and a demonstration video. The final ZIP will be prepared for Moodle separately; this repository is for version control and project development.
+The course brief requests a five-student team, C/C++ source, documentation with implementation details and screenshots, a demonstration video, and face-to-face discussion attendance. The Moodle ZIP deadline in the brief is **December 18, 2026 at 11:59 pm**. See [the final submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md).
 
 ## License
 
-No license has been selected yet. Until one is added, all rights are reserved by the project authors.
+No license has been selected. All rights are reserved by the project authors unless a license is added.

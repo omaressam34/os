@@ -30,7 +30,7 @@ The TCP server owns a listener thread and one receive thread per connected clien
 - TCP messages are not encrypted or authenticated. Use only a trusted private network for the course demo.
 - Shared-memory communication is limited to processes in the same Windows session.
 - The app is an educational prototype, not a production chat service.
-- GUI-to-GUI sending, screenshots, a second-computer network test, and the recorded demo remain to be completed.
+- A GUI-to-GUI TCP message was verified locally and screenshots are included. A physical second-computer network test and the recorded course demo remain outstanding.
 
 ## Build
 
