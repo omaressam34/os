@@ -32,6 +32,8 @@ Visual Studio 2022 with the Desktop development with C++ workload is required. R
 3. Open more client copies as needed. Type a message and select **Send**.
 4. For another computer, use the server computer's private IPv4 address and allow inbound TCP port `5050` on a trusted private network if Windows Firewall prompts.
 
+For a demonstration or a dedicated server window, launch `build\os-chat.exe --server` to start listening automatically. `build\os-chat.exe --shared` opens directly into shared-memory mode.
+
 ### Shared-memory chat
 
 1. Open two copies of the app on the same Windows session.
@@ -45,9 +47,9 @@ Visual Studio 2022 with the Desktop development with C++ workload is required. R
 - `build.bat` — convenient build script for Visual Studio 2022.
 - `docs/` — architecture notes, build instructions, screenshots, and project documentation.
 
-## Build status
+## Current status
 
-The first functional implementation is in progress. See the build instructions above.
+The Windows build completes successfully. TCP fan-out, message framing, Arabic text, and a long payload have been checked with two local clients. Two shared-mode app processes successfully opened the same mapping and semaphore. The app's GUI send/receive flow in both modes and networking between separate computers remain to be demonstrated.
 
 ## Team and course deliverables
 

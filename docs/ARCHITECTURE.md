@@ -11,7 +11,7 @@
 ## Network chat: TCP sockets and multithreading
 
 - A TCP server accepts multiple client connections on port `5050`.
-- Each connected client is handled concurrently so one slow client does not block the others.
+- Each connected client's receive loop runs on its own thread. The shared client list is protected while broadcasts are sent.
 - Messages include a sender identity and message text, and the server relays them to connected clients.
 - The UI displays connection state, incoming messages, and a message input area.
 - Demonstration: run the server once, then connect two clients; test on one computer and, if the network permits, two computers.
@@ -26,7 +26,7 @@
 
 ## Development milestones
 
-1. Confirm the course team's operating system and Qt/C++ toolchain.
+1. Confirm the course team's target operating system and C++ toolchain; the current version targets Windows.
 2. Implement and document the shared UI and message format.
 3. Implement the TCP server and clients, then verify multi-client communication.
 4. Implement shared-memory clients and semaphore synchronization.

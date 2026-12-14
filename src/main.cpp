@@ -32,12 +32,12 @@ constexpr int kSendButton = 108;
 constexpr int kNameLabel = 109;
 constexpr int kHostLabel = 110;
 constexpr int kPortLabel = 111;
-constexpr LONG kSharedMagic = 0x4F534348; // OSCH
+constexpr LONG kSharedMagic = 0x4F534332; // OSC2
 constexpr std::size_t kMessageCapacity = 64;
 
 struct SharedMessage {
     wchar_t sender[32];
-    wchar_t text[256];
+    wchar_t text[1024];
 };
 
 struct SharedRoom {
@@ -52,13 +52,17 @@ HWND g_nameEdit = nullptr;
 HWND g_transcript = nullptr;
 HWND g_messageEdit = nullptr;
 HWND g_status = nullptr;
-SOCKET g_listener = INVALID_SOCKET;
+std::atomic<SOCKET> g_listener{INVALID_SOCKET};
 std::atomic<SOCKET> g_client{INVALID_SOCKET};
 std::atomic<bool> g_running{true};
 std::atomic<bool> g_sharedEnabled{false};
 std::mutex g_clientsMutex;
 std::mutex g_clientSendMutex;
+std::mutex g_workerThreadsMutex;
 std::vector<SOCKET> g_clients;
+std::vector<std::thread> g_clientThreads;
+std::thread g_serverThread;
+std::thread g_connectorThread;
 HANDLE g_mapping = nullptr;
 HANDLE g_semaphore = nullptr;
 SharedRoom* g_room = nullptr;
@@ -168,35 +172,52 @@ void ServerWorker() {
         PostText(kStatusMessage, L"Could not create the TCP server socket.");
         return;
     }
-    g_listener = listener;
-    BOOL reuse = TRUE;
-    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&reuse), sizeof(reuse));
+    g_listener.store(listener);
+    if (!g_running.load()) {
+        SOCKET expected = listener;
+        if (g_listener.compare_exchange_strong(expected, INVALID_SOCKET)) closesocket(listener);
+        return;
+    }
     sockaddr_in address{};
     address.sin_family = AF_INET;
     address.sin_port = htons(kPort);
     address.sin_addr.s_addr = htonl(INADDR_ANY);
     if (bind(listener, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == SOCKET_ERROR ||
         listen(listener, SOMAXCONN) == SOCKET_ERROR) {
-        PostText(kStatusMessage, L"Could not bind port 5050. Is another server already using it?");
-        closesocket(listener);
-        g_listener = INVALID_SOCKET;
+        if (g_running.load()) PostText(kStatusMessage, L"Could not bind port 5050. Is another server already using it?");
+        SOCKET expected = listener;
+        if (g_listener.compare_exchange_strong(expected, INVALID_SOCKET)) closesocket(listener);
         return;
     }
-    PostText(kStatusMessage, L"TCP server listening on port 5050.");
+    if (g_running.load()) PostText(kStatusMessage, L"TCP server listening on port 5050.");
     while (g_running.load()) {
         SOCKET client = accept(listener, nullptr, nullptr);
         if (client == INVALID_SOCKET) {
             if (g_running.load()) PostText(kStatusMessage, L"The server stopped accepting connections.");
             break;
         }
+        if (!g_running.load()) {
+            closesocket(client);
+            break;
+        }
         {
             std::lock_guard<std::mutex> lock(g_clientsMutex);
+            if (!g_running.load()) {
+                closesocket(client);
+                break;
+            }
             g_clients.push_back(client);
         }
+        const DWORD sendTimeoutMs = 2000;
+        setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&sendTimeoutMs), sizeof(sendTimeoutMs));
         PostText(kStatusMessage, L"A network client connected.");
-        std::thread(ClientWorker, client).detach();
+        {
+            std::lock_guard<std::mutex> lock(g_workerThreadsMutex);
+            g_clientThreads.emplace_back(ClientWorker, client);
+        }
     }
-    g_listener = INVALID_SOCKET;
+    SOCKET expected = listener;
+    if (g_listener.compare_exchange_strong(expected, INVALID_SOCKET)) closesocket(listener);
 }
 
 void ClientWorker(std::wstring host) {
@@ -214,7 +235,38 @@ void ClientWorker(std::wstring host) {
     SOCKET client = INVALID_SOCKET;
     for (addrinfo* current = addresses; current && g_running.load(); current = current->ai_next) {
         client = socket(current->ai_family, current->ai_socktype, current->ai_protocol);
-        if (client != INVALID_SOCKET && connect(client, current->ai_addr, static_cast<int>(current->ai_addrlen)) == 0) break;
+        if (client == INVALID_SOCKET) continue;
+        u_long nonBlocking = 1;
+        if (ioctlsocket(client, FIONBIO, &nonBlocking) == SOCKET_ERROR) {
+            closesocket(client);
+            client = INVALID_SOCKET;
+            continue;
+        }
+        const int connectResult = connect(client, current->ai_addr, static_cast<int>(current->ai_addrlen));
+        const int connectError = connectResult == 0 ? 0 : WSAGetLastError();
+        bool connected = connectResult == 0;
+        if (!connected && (connectError == WSAEWOULDBLOCK || connectError == WSAEINPROGRESS)) {
+            fd_set writeSet;
+            FD_ZERO(&writeSet);
+            FD_SET(client, &writeSet);
+            timeval timeout{3, 0};
+            const int ready = select(0, nullptr, &writeSet, nullptr, &timeout);
+            if (ready > 0) {
+                int socketError = 0;
+                int errorSize = sizeof(socketError);
+                connected = getsockopt(client, SOL_SOCKET, SO_ERROR,
+                                       reinterpret_cast<char*>(&socketError), &errorSize) == 0 && socketError == 0;
+            }
+        }
+        if (connected) {
+            nonBlocking = 0;
+            if (ioctlsocket(client, FIONBIO, &nonBlocking) == SOCKET_ERROR) {
+                closesocket(client);
+                client = INVALID_SOCKET;
+                continue;
+            }
+            break;
+        }
         if (client != INVALID_SOCKET) closesocket(client);
         client = INVALID_SOCKET;
     }
@@ -223,7 +275,16 @@ void ClientWorker(std::wstring host) {
         PostText(kStatusMessage, L"Connection failed. Check the server address and port 5050.");
         return;
     }
-    g_client.store(client);
+    const DWORD sendTimeoutMs = 2000;
+    setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&sendTimeoutMs), sizeof(sendTimeoutMs));
+    {
+        std::lock_guard<std::mutex> lock(g_clientSendMutex);
+        if (!g_running.load()) {
+            closesocket(client);
+            return;
+        }
+        g_client.store(client);
+    }
     PostText(kStatusMessage, L"Connected to the TCP chat server.");
     std::array<char, 1024> buffer{};
     std::string pending;
@@ -239,31 +300,53 @@ void ClientWorker(std::wstring host) {
         }
         if (pending.size() > 4096) pending.clear();
     }
-    SOCKET expected = client;
-    if (g_client.compare_exchange_strong(expected, INVALID_SOCKET)) {
-        shutdown(client, SD_BOTH);
-        closesocket(client);
+    {
+        std::lock_guard<std::mutex> lock(g_clientSendMutex);
+        SOCKET expected = client;
+        if (g_client.compare_exchange_strong(expected, INVALID_SOCKET)) {
+            shutdown(client, SD_BOTH);
+            closesocket(client);
+        }
     }
     PostText(kStatusMessage, L"Disconnected from the TCP chat server.");
 }
 
+void CloseSharedRoom() {
+    g_sharedEnabled = false;
+    if (g_room) UnmapViewOfFile(g_room);
+    g_room = nullptr;
+    if (g_mapping) CloseHandle(g_mapping);
+    g_mapping = nullptr;
+    if (g_semaphore) CloseHandle(g_semaphore);
+    g_semaphore = nullptr;
+}
+
 bool StartSharedRoom() {
     g_mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
-                                   static_cast<DWORD>(sizeof(SharedRoom)), L"Local\\OSChatSystemsRoomV1");
+                                   static_cast<DWORD>(sizeof(SharedRoom)), L"Local\\OSChatSystemsRoomV2");
     if (!g_mapping) return false;
-    const bool alreadyExisted = GetLastError() == ERROR_ALREADY_EXISTS;
     g_room = static_cast<SharedRoom*>(MapViewOfFile(g_mapping, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(SharedRoom)));
-    if (!g_room) return false;
-    g_semaphore = CreateSemaphoreW(nullptr, 1, 1, L"Local\\OSChatSystemsSemaphoreV1");
-    if (!g_semaphore || WaitForSingleObject(g_semaphore, INFINITE) != WAIT_OBJECT_0) return false;
-    if (!alreadyExisted || g_room->magic != kSharedMagic) {
+    if (!g_room) {
+        CloseHandle(g_mapping);
+        g_mapping = nullptr;
+        return false;
+    }
+    g_semaphore = CreateSemaphoreW(nullptr, 1, 1, L"Local\\OSChatSystemsSemaphoreV2");
+    if (!g_semaphore || WaitForSingleObject(g_semaphore, 2000) != WAIT_OBJECT_0) {
+        CloseSharedRoom();
+        return false;
+    }
+    if (g_room->magic != kSharedMagic) {
         ZeroMemory(g_room, sizeof(SharedRoom));
         g_room->magic = kSharedMagic;
     }
     g_lastSequence = g_room->sequence;
     ReleaseSemaphore(g_semaphore, 1, nullptr);
     g_sharedEnabled = true;
-    SetTimer(g_window, 1, 200, nullptr);
+    if (!SetTimer(g_window, 1, 200, nullptr)) {
+        CloseSharedRoom();
+        return false;
+    }
     return true;
 }
 
@@ -284,7 +367,7 @@ void PollSharedRoom() {
 }
 
 bool SendSharedMessage(const std::wstring& sender, const std::wstring& text, LONG64& writtenSequence) {
-    if (!g_room || !g_semaphore || WaitForSingleObject(g_semaphore, INFINITE) != WAIT_OBJECT_0) return false;
+    if (!g_room || !g_semaphore || WaitForSingleObject(g_semaphore, 2000) != WAIT_OBJECT_0) return false;
     const LONG64 sequence = ++g_room->sequence;
     SharedMessage& message = g_room->messages[static_cast<std::size_t>((sequence - 1) % kMessageCapacity)];
     wcsncpy_s(message.sender, sender.c_str(), _TRUNCATE);
@@ -304,6 +387,7 @@ void CreateControls(HWND window) {
     };
     control(0, L"STATIC", L"Name", WS_CHILD | WS_VISIBLE, kNameLabel);
     g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kNameEdit);
+    SendMessageW(g_nameEdit, EM_SETLIMITTEXT, 31, 0);
     control(0, L"STATIC", L"Server address", WS_CHILD | WS_VISIBLE, kHostLabel);
     g_hostEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"127.0.0.1", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kHostEdit);
     control(0, L"STATIC", L"Port: 5050", WS_CHILD | WS_VISIBLE, kPortLabel);
@@ -314,6 +398,7 @@ void CreateControls(HWND window) {
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
                            ES_READONLY | WS_VSCROLL, kTranscript);
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kMessageEdit);
+    SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, kSendButton);
 }
 
@@ -346,15 +431,18 @@ void LayoutControls(HWND window) {
 void Shutdown() {
     if (!g_running.exchange(false)) return;
     KillTimer(g_window, 1);
-    if (g_listener != INVALID_SOCKET) {
-        shutdown(g_listener, SD_BOTH);
-        closesocket(g_listener);
-        g_listener = INVALID_SOCKET;
+    const SOCKET listener = g_listener.exchange(INVALID_SOCKET);
+    if (listener != INVALID_SOCKET) {
+        shutdown(listener, SD_BOTH);
+        closesocket(listener);
     }
-    const SOCKET clientSocket = g_client.exchange(INVALID_SOCKET);
-    if (clientSocket != INVALID_SOCKET) {
-        shutdown(clientSocket, SD_BOTH);
-        closesocket(clientSocket);
+    {
+        std::lock_guard<std::mutex> clientLock(g_clientSendMutex);
+        const SOCKET clientSocket = g_client.exchange(INVALID_SOCKET);
+        if (clientSocket != INVALID_SOCKET) {
+            shutdown(clientSocket, SD_BOTH);
+            closesocket(clientSocket);
+        }
     }
     {
         std::lock_guard<std::mutex> lock(g_clientsMutex);
@@ -364,10 +452,15 @@ void Shutdown() {
         }
         g_clients.clear();
     }
-    g_sharedEnabled = false;
-    if (g_room) UnmapViewOfFile(g_room);
-    if (g_mapping) CloseHandle(g_mapping);
-    if (g_semaphore) CloseHandle(g_semaphore);
+    if (g_serverThread.joinable()) g_serverThread.join();
+    if (g_connectorThread.joinable()) g_connectorThread.join();
+    {
+        std::lock_guard<std::mutex> threadsLock(g_workerThreadsMutex);
+        for (std::thread& clientThread : g_clientThreads)
+            if (clientThread.joinable()) clientThread.join();
+        g_clientThreads.clear();
+    }
+    CloseSharedRoom();
     WSACleanup();
 }
 
@@ -380,17 +473,25 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_SIZE:
         LayoutControls(window);
         return 0;
+    case WM_GETMINMAXINFO: {
+        auto* info = reinterpret_cast<MINMAXINFO*>(lParam);
+        info->ptMinTrackSize.x = 720;
+        info->ptMinTrackSize.y = 500;
+        return 0;
+    }
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
         case kServerButton:
-            std::thread(ServerWorker).detach();
+            if (g_serverThread.joinable()) g_serverThread.join();
+            g_serverThread = std::thread(ServerWorker);
             EnableWindow(GetDlgItem(window, kServerButton), FALSE);
             return 0;
         case kConnectButton:
             if (g_client.load() == INVALID_SOCKET) {
                 EnableWindow(GetDlgItem(window, kConnectButton), FALSE);
                 const std::wstring host = WindowText(g_hostEdit);
-                std::thread([host] { ClientWorker(host); }).detach();
+                if (g_connectorThread.joinable()) g_connectorThread.join();
+                g_connectorThread = std::thread([host] { ClientWorker(host); });
             }
             return 0;
         case kSharedButton:
@@ -409,21 +510,29 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             const std::wstring name = sender.empty() ? L"Guest" : sender;
             const std::wstring display = name + L": " + text;
             const std::string wire = ToUtf8(display) + "\n";
+            bool sent = false;
             if (g_client.load() != INVALID_SOCKET) {
                 std::lock_guard<std::mutex> lock(g_clientSendMutex);
-                if (!SendAll(g_client.load(), wire.data(), wire.size()))
+                const SOCKET client = g_client.load();
+                if (client == INVALID_SOCKET || !SendAll(client, wire.data(), wire.size()))
                     SetStatus(L"Sending failed; check the network connection.");
-                else SetStatus(L"Message sent to the server.");
+                else {
+                    SetStatus(L"Message sent to the server.");
+                    sent = true;
+                }
             } else if (g_sharedEnabled.load()) {
                 LONG64 writtenSequence = 0;
                 if (SendSharedMessage(name, text, writtenSequence)) {
                     AppendLine(L"You: " + text);
                     g_lastSequence = writtenSequence;
+                    sent = true;
+                } else {
+                    SetStatus(L"Shared-memory chat is busy. Please try sending again.");
                 }
             } else {
                 SetStatus(L"Start or connect a TCP server, or start shared-memory chat first.");
             }
-            SetWindowTextW(g_messageEdit, L"");
+            if (sent) SetWindowTextW(g_messageEdit, L"");
             return 0;
         }
         }
@@ -440,7 +549,8 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         std::unique_ptr<std::wstring> text(reinterpret_cast<std::wstring*>(lParam));
         if (text) {
             SetStatus(*text);
-            if (*text == L"Connection failed. Check the server address and port 5050." ||
+            if (*text == L"Could not resolve the server address." ||
+                *text == L"Connection failed. Check the server address and port 5050." ||
                 *text == L"Disconnected from the TCP chat server.")
                 EnableWindow(GetDlgItem(window, kConnectButton), TRUE);
             if (*text == L"Could not bind port 5050. Is another server already using it?" ||
@@ -458,7 +568,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
 }
 } // namespace
 
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCommand) {
     WSADATA winsock{};
     if (WSAStartup(MAKEWORD(2, 2), &winsock) != 0) {
         MessageBoxW(nullptr, L"Windows Sockets could not be initialized.", kWindowTitle, MB_ICONERROR);
@@ -482,6 +592,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     }
     ShowWindow(window, showCommand);
     UpdateWindow(window);
+    if (commandLine && lstrcmpiW(commandLine, L"--server") == 0)
+        PostMessageW(window, WM_COMMAND, MAKEWPARAM(kServerButton, BN_CLICKED), 0);
+    else if (commandLine && lstrcmpiW(commandLine, L"--shared") == 0)
+        PostMessageW(window, WM_COMMAND, MAKEWPARAM(kSharedButton, BN_CLICKED), 0);
     MSG message{};
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
         TranslateMessage(&message);

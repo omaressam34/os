@@ -13,5 +13,5 @@ if not defined VSROOT (
 call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
 if errorlevel 1 exit /b 1
 if not exist build mkdir build
-cl /nologo /std:c++17 /EHsc /W4 /DUNICODE /D_UNICODE src\main.cpp /link /SUBSYSTEM:WINDOWS /OUT:build\os-chat.exe Ws2_32.lib User32.lib Gdi32.lib
+cl /nologo /std:c++17 /EHsc /W4 /DUNICODE /D_UNICODE src\main.cpp /Fobuild\main.obj /link /SUBSYSTEM:WINDOWS /OUT:build\os-chat.exe Ws2_32.lib User32.lib Gdi32.lib
 exit /b %errorlevel%
