@@ -34,6 +34,7 @@ constexpr int kHostLabel = 110;
 constexpr int kPortLabel = 111;
 constexpr LONG kSharedMagic = 0x4F534332; // OSC2
 constexpr std::size_t kMessageCapacity = 64;
+constexpr std::size_t kMaxWireMessageBytes = 4096;
 
 struct SharedMessage {
     wchar_t sender[32];
@@ -156,11 +157,12 @@ void ClientWorker(SOCKET client) {
         while ((newline = pending.find('\n')) != std::string::npos) {
             std::string line = pending.substr(0, newline);
             pending.erase(0, newline + 1);
+            if (line.size() > kMaxWireMessageBytes) continue;
             PostText(kChatMessage, FromUtf8(line.data(), static_cast<int>(line.size())));
             line.push_back('\n');
             Broadcast(line);
         }
-        if (pending.size() > 4096) pending.clear();
+        if (pending.size() > kMaxWireMessageBytes) pending.clear();
     }
     RemoveClient(client);
     PostText(kStatusMessage, L"A network client disconnected.");
@@ -296,9 +298,10 @@ void ClientWorker(std::wstring host) {
         while ((newline = pending.find('\n')) != std::string::npos) {
             const std::string line = pending.substr(0, newline);
             pending.erase(0, newline + 1);
+            if (line.size() > kMaxWireMessageBytes) continue;
             PostText(kChatMessage, FromUtf8(line.data(), static_cast<int>(line.size())));
         }
-        if (pending.size() > 4096) pending.clear();
+        if (pending.size() > kMaxWireMessageBytes) pending.clear();
     }
     {
         std::lock_guard<std::mutex> lock(g_clientSendMutex);

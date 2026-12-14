@@ -17,7 +17,9 @@ Both systems provide a straightforward graphical user interface. The current imp
 - **Shared-memory mode:** Start this mode in two copies of the app on the same Windows session. The processes share a fixed-size message ring buffer, guarded by a named Windows semaphore.
 - **UI:** Enter a display name and message in the window. The transcript shows network and local chat activity.
 
-This is an initial implementation. A local TCP broadcast check with two clients succeeded. The graphical client flow and communication between separate computers still need to be checked; see [testing notes](docs/TESTING.md).
+This is an initial implementation. Local TCP broadcasts and the shared-memory IPC layer have been checked; the complete GUI workflows and communication between separate computers still need to be demonstrated. See [testing notes](docs/TESTING.md).
+
+**Network note:** messages currently have no encryption or authentication. Use TCP mode only on a trusted private network for the course demonstration; do not expose port `5050` to the public internet.
 
 ## Build on Windows
 
@@ -40,7 +42,7 @@ For a demonstration or a dedicated server window, launch `build\os-chat.exe --se
 2. Select **Start Shared Memory Chat** in both copies.
 3. Type a message in either copy and select **Send**.
 
-## Planned structure
+## Repository layout
 
 - `src/main.cpp` — Win32 UI, TCP server/client, and shared-memory chat implementation.
 - `CMakeLists.txt` — CMake build definition.
