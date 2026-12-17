@@ -54,6 +54,7 @@ Shared-memory chat is limited to processes in the same Windows session. It does 
 - `CMakeLists.txt` — CMake build definition.
 - `docs/ARCHITECTURE.md` — system design and communication flows.
 - `docs/IMPLEMENTATION.md` — implementation details and current limits.
+- `docs/PROJECT_DOCUMENTATION.md` — consolidated project report with design, implementation, run instructions, screenshots, and verification status.
 - `docs/TESTING.md` — verification evidence and remaining external checks.
 - `docs/DEMO_SCRIPT.md` — suggested flow for the required demo recording.
 - `docs/FINAL_SUBMISSION_CHECKLIST.md` — course deliverables and handoff checklist.
