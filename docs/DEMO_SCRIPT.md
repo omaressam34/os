@@ -33,3 +33,10 @@ Use this as a recording checklist for the required course video. Record the appl
 - Keep application text readable and avoid covering controls with the pointer.
 - Capture the actual send and receive events, including both endpoints for each system.
 - Make sure names and contribution statements are accurate for the real team.
+
+## Before recording
+
+- Build the executable and open the required windows in advance.
+- Pick distinct display names so the sender is clear.
+- If using two computers, confirm both are on the same trusted private network.
+- Check that the recording captures both the application windows and readable text.
