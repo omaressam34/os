@@ -70,3 +70,11 @@ The course brief requests a five-student team, C/C++ source, documentation with 
 ## License
 
 No license has been selected. All rights are reserved by the project authors unless a license is added.
+
+## Quick start
+
+1. Run `build.bat` from the repository root.
+2. Run `build\os-chat.exe --server` in one terminal.
+3. Open another copy of `build\os-chat.exe`, enter a name, and select **Connect**.
+4. Open a third copy to see a message reach multiple clients.
+5. For local shared memory, close those windows and start two copies with `--shared`.
