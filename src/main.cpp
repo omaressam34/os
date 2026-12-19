@@ -605,6 +605,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             SendMessageW(window, WM_COMMAND, MAKEWPARAM(kSendButton, BN_CLICKED), 0);
             continue;
         }
+        if (message.message == WM_KEYDOWN && message.hwnd == g_messageEdit && message.wParam == VK_ESCAPE) {
+            SetWindowTextW(g_messageEdit, L"");
+            continue;
+        }
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
