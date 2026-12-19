@@ -613,6 +613,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             MessageBoxW(window, L"Enter sends a message. Escape clears the draft.", L"Chat keyboard help", MB_OK | MB_ICONINFORMATION);
             continue;
         }
+        if (message.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'M') {
+            SetFocus(g_messageEdit);
+            continue;
+        }
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
