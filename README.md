@@ -78,3 +78,7 @@ No license has been selected. All rights are reserved by the project authors unl
 3. Open another copy of `build\os-chat.exe`, enter a name, and select **Connect**.
 4. Open a third copy to see a message reach multiple clients.
 5. For local shared memory, close those windows and start two copies with `--shared`.
+
+### CMake output location
+
+With the Visual Studio multi-configuration generator, the Release executable is normally at `build-cmake\Release\os-chat.exe`. If you use a different generator, check the build output for the executable location.
