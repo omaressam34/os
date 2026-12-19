@@ -24,3 +24,10 @@ Use this checklist before uploading the Moodle ZIP. GitHub is the project worksp
 ## Current project status
 
 The repository currently contains the source, build instructions, implementation documentation, and GUI screenshots. Local build and local GUI/IPC tests have passed. The physical second-computer TCP demonstration, actual video recording, team names/contributions, and final Moodle ZIP have not been supplied or completed yet. Keep those items unchecked until the team completes and verifies them.
+
+## Inspect the submission archive
+
+1. Open the ZIP without extracting it over the working project.
+2. Confirm the source, build instructions, report, screenshots, and video are present.
+3. Extract into a separate folder and check that the source opens and the video plays.
+4. Compare the extracted files with the intended final version before uploading.
