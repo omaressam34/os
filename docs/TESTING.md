@@ -44,3 +44,11 @@ These notes distinguish checks performed on the current Windows build from requi
 - TCP traffic has no encryption or authentication. Use only a trusted private LAN for the demonstration.
 - Shared memory only works between processes in the same Windows session, and the chat history is transient.
 - The app is an educational prototype, not a production messaging service.
+
+## Manual acceptance checklist
+
+- [ ] Start a TCP server and connect two GUI clients.
+- [ ] Send a message from each client and check both transcripts.
+- [ ] Close one client, reconnect, and send another message.
+- [ ] Start two shared-memory windows in the same Windows session.
+- [ ] Send a message in each direction and check both transcripts.
