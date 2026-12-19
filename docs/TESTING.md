@@ -75,3 +75,7 @@ Press Ctrl+M to focus the message field. Press Ctrl+N and Ctrl+H in turn and con
 ### Open keyboard help
 
 Press F1 and confirm the help dialog lists the shortcuts. Dismiss it with OK and confirm the chat window remains usable.
+
+### Follow incoming messages
+
+Send enough messages to fill the transcript, then send another from a second window. Confirm the latest line is visible. After sending from the local window, confirm focus returns to the message field.
