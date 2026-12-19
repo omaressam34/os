@@ -67,3 +67,7 @@ In either connected chat mode, type a short message and press Enter in the messa
 ### Clear a draft
 
 Type a draft without sending it, then press Escape in the message field. Confirm the field is empty and neither transcript gains a message.
+
+### Navigate input fields
+
+Press Ctrl+M to focus the message field. Press Ctrl+N and Ctrl+H in turn and confirm the name and server address fields are focused with their contents selected.
