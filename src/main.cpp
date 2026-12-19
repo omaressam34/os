@@ -601,6 +601,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
         PostMessageW(window, WM_COMMAND, MAKEWPARAM(kSharedButton, BN_CLICKED), 0);
     MSG message{};
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
+        if (message.message == WM_KEYDOWN && message.hwnd == g_messageEdit && message.wParam == VK_RETURN) {
+            SendMessageW(window, WM_COMMAND, MAKEWPARAM(kSendButton, BN_CLICKED), 0);
+            continue;
+        }
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
