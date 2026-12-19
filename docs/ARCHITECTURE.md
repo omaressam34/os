@@ -33,3 +33,10 @@
 ## Platform and current limitations
 
 The current implementation targets Windows because that is the development environment. The shared room is available to processes in the same Windows session. Network clients on other computers may need an inbound firewall rule for TCP port `5050`; only allow it on a trusted private network. The current single-file implementation is a first working milestone and can be split into modules as features stabilize.
+
+## TCP message journey
+
+1. A client sends a newline-terminated UTF-8 message.
+2. Its server worker accumulates bytes until a complete line is available.
+3. The server broadcasts the line to connected clients.
+4. Each client receives the line and updates its transcript.
