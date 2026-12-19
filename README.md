@@ -82,3 +82,14 @@ No license has been selected. All rights are reserved by the project authors unl
 ### CMake output location
 
 With the Visual Studio multi-configuration generator, the Release executable is normally at `build-cmake\Release\os-chat.exe`. If you use a different generator, check the build output for the executable location.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Enter in the message field | Send the draft |
+| Escape in the message field | Clear the draft |
+| Ctrl+M | Focus the message field |
+| Ctrl+N | Select the display name |
+| Ctrl+H | Select the server address |
+| F1 | Show keyboard help |
