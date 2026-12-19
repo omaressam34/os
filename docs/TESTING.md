@@ -59,3 +59,7 @@ These notes distinguish checks performed on the current Windows build from requi
 - If a local client cannot connect, confirm the server is running and the address is `127.0.0.1`.
 - If shared-memory messages do not appear, confirm both windows are in shared-memory mode in the same Windows session.
 - For LAN testing, confirm the server's private IPv4 address and the network's Windows Firewall settings.
+
+### Send with Enter
+
+In either connected chat mode, type a short message and press Enter in the message field. Confirm the recipient sees it once and the draft is cleared.
