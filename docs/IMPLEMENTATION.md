@@ -35,3 +35,11 @@ The TCP server owns a listener thread and one receive thread per connected clien
 ## Build
 
 Run `build.bat` from the repository root using Visual Studio 2022 with the Desktop development with C++ workload. The executable is written to `build/os-chat.exe`.
+
+## Launch modes
+
+| Command | Intended use |
+| --- | --- |
+| `build\os-chat.exe` | Open the GUI and choose a mode. |
+| `build\os-chat.exe --server` | Start the TCP server automatically. |
+| `build\os-chat.exe --shared` | Start local shared-memory chat automatically. |
