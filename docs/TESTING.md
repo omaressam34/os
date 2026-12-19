@@ -63,3 +63,7 @@ These notes distinguish checks performed on the current Windows build from requi
 ### Send with Enter
 
 In either connected chat mode, type a short message and press Enter in the message field. Confirm the recipient sees it once and the draft is cleared.
+
+### Clear a draft
+
+Type a draft without sending it, then press Escape in the message field. Confirm the field is empty and neither transcript gains a message.
