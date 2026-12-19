@@ -536,7 +536,10 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             } else {
                 SetStatus(L"Start or connect a TCP server, or start shared-memory chat first.");
             }
-            if (sent) SetWindowTextW(g_messageEdit, L"");
+            if (sent) {
+                SetWindowTextW(g_messageEdit, L"");
+                SetFocus(g_messageEdit);
+            }
             return 0;
         }
         }
