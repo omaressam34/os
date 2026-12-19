@@ -610,7 +610,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             continue;
         }
         if (message.message == WM_KEYDOWN && message.wParam == VK_F1) {
-            MessageBoxW(window, L"Enter sends a message. Escape clears the draft.", L"Chat keyboard help", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(window, L"Enter sends a message. Escape clears the draft.\nCtrl+M focuses the message input.\nCtrl+N selects the name.\nCtrl+H selects the server address.", L"Chat keyboard help", MB_OK | MB_ICONINFORMATION);
             continue;
         }
         if (message.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'M') {
