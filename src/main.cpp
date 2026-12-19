@@ -106,6 +106,7 @@ void AppendLine(const std::wstring& line) {
     const int end = GetWindowTextLengthW(g_transcript);
     SendMessageW(g_transcript, EM_SETSEL, end, end);
     SendMessageW(g_transcript, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>((line + L"\r\n").c_str()));
+    SendMessageW(g_transcript, EM_SCROLLCARET, 0, 0);
 }
 
 void SetStatus(const std::wstring& text) {
