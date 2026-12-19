@@ -40,3 +40,10 @@ The current implementation targets Windows because that is the development envir
 2. Its server worker accumulates bytes until a complete line is available.
 3. The server broadcasts the line to connected clients.
 4. Each client receives the line and updates its transcript.
+
+## Shared-memory message journey
+
+1. A process acquires the named semaphore.
+2. It writes the sender and text into the next ring-buffer slot.
+3. It advances the sequence counter and releases the semaphore.
+4. Other processes observe the new sequence during polling and display available messages.
