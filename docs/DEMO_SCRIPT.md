@@ -40,3 +40,14 @@ Use this as a recording checklist for the required course video. Record the appl
 - Pick distinct display names so the sender is clear.
 - If using two computers, confirm both are on the same trusted private network.
 - Check that the recording captures both the application windows and readable text.
+
+## Suggested recording timeline
+
+| Segment | Suggested time |
+| --- | --- |
+| Project and team introduction | 30 seconds |
+| TCP chat and replies | 90 seconds |
+| Shared-memory chat and replies | 60 seconds |
+| Source and closing explanation | 30 seconds |
+
+Adjust the timing to the course's video requirements.
