@@ -52,3 +52,10 @@ These notes distinguish checks performed on the current Windows build from requi
 - [ ] Close one client, reconnect, and send another message.
 - [ ] Start two shared-memory windows in the same Windows session.
 - [ ] Send a message in each direction and check both transcripts.
+
+## Troubleshooting local demonstrations
+
+- If the server does not start, check whether another instance is already using port 5050.
+- If a local client cannot connect, confirm the server is running and the address is `127.0.0.1`.
+- If shared-memory messages do not appear, confirm both windows are in shared-memory mode in the same Windows session.
+- For LAN testing, confirm the server's private IPv4 address and the network's Windows Firewall settings.
