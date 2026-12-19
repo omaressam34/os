@@ -622,6 +622,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             SendMessageW(g_nameEdit, EM_SETSEL, 0, -1);
             continue;
         }
+        if (message.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'H') {
+            SetFocus(g_hostEdit);
+            SendMessageW(g_hostEdit, EM_SETSEL, 0, -1);
+            continue;
+        }
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
