@@ -71,3 +71,7 @@ Type a draft without sending it, then press Escape in the message field. Confirm
 ### Navigate input fields
 
 Press Ctrl+M to focus the message field. Press Ctrl+N and Ctrl+H in turn and confirm the name and server address fields are focused with their contents selected.
+
+### Open keyboard help
+
+Press F1 and confirm the help dialog lists the shortcuts. Dismiss it with OK and confirm the chat window remains usable.
