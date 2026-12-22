@@ -97,3 +97,5 @@ With the Visual Studio multi-configuration generator, the Release executable is 
 The **Clear view** button clears the transcript in the current window.
 
 Press **Ctrl+L** to clear the current transcript.
+
+Clearing the view leaves the chat connection and other windows unchanged.
