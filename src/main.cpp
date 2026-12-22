@@ -402,7 +402,7 @@ void CreateControls(HWND window) {
     g_status = control(0, L"STATIC", L"Choose a chat mode to begin.", WS_CHILD | WS_VISIBLE, 0);
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
                            ES_READONLY | WS_VSCROLL, kTranscript);
-    g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kMessageEdit);
+    g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kClearButton);
