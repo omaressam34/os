@@ -642,6 +642,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             SendMessageW(window, WM_COMMAND, MAKEWPARAM(kClearButton, BN_CLICKED), 0);
             continue;
         }
+        if (message.message == WM_KEYDOWN && message.hwnd == GetDlgItem(window, kClearButton) && message.wParam == VK_RETURN) {
+            SendMessageW(window, WM_COMMAND, MAKEWPARAM(kClearButton, BN_CLICKED), 0);
+            SetFocus(g_messageEdit);
+            continue;
+        }
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
