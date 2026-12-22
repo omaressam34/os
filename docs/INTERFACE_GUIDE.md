@@ -15,3 +15,7 @@ For a client on the server computer, leave Server address at `127.0.0.1`. For an
 ## Starting a server
 
 Select Start TCP Server in the window that will host the conversation. Open a separate window for each client.
+
+## Connecting a client
+
+Enter the server address and select Connect. The status line reports whether the connection succeeded.
