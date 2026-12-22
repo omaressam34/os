@@ -23,3 +23,7 @@ Enter the server address and select Connect. The status line reports whether the
 ## Starting shared chat
 
 Open two copies in the same Windows session and select Start Shared Memory Chat in each.
+
+## Sending a draft
+
+Type into the bottom input field. Select Send or press Enter while the field has focus.
