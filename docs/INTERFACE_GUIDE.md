@@ -11,3 +11,7 @@ Enter a name in the Name field. An empty name is displayed as Guest.
 ## Server address
 
 For a client on the server computer, leave Server address at `127.0.0.1`. For another computer, enter the server computer's private IPv4 address.
+
+## Starting a server
+
+Select Start TCP Server in the window that will host the conversation. Open a separate window for each client.
