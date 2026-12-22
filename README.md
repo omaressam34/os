@@ -99,3 +99,7 @@ The **Clear view** button clears the transcript in the current window.
 Press **Ctrl+L** to clear the current transcript.
 
 Clearing the view leaves the chat connection and other windows unchanged.
+
+Use **Tab** to move between the name, address, chat buttons and message input.
+
+Use **Shift+Tab** to move through those controls in reverse order.
