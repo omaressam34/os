@@ -510,6 +510,10 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
                 SetStatus(L"Could not initialize the shared-memory room or semaphore.");
             }
             return 0;
+        case kClearButton:
+            SetWindowTextW(g_transcript, L"");
+            SetStatus(L"Conversation view cleared.");
+            return 0;
         case kSendButton: {
             const std::wstring text = WindowText(g_messageEdit);
             const std::wstring sender = WindowText(g_nameEdit);
