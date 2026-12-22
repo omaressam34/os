@@ -396,7 +396,7 @@ void CreateControls(HWND window) {
     control(0, L"STATIC", L"Server address", WS_CHILD | WS_VISIBLE, kHostLabel);
     g_hostEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"127.0.0.1", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kHostEdit);
     control(0, L"STATIC", L"Port: 5050", WS_CHILD | WS_VISIBLE, kPortLabel);
-    control(0, L"BUTTON", L"Start TCP Server", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kServerButton);
+    control(0, L"BUTTON", L"Start TCP Server", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kServerButton);
     control(0, L"BUTTON", L"Connect", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kConnectButton);
     control(0, L"BUTTON", L"Start Shared Memory Chat", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kSharedButton);
     g_status = control(0, L"STATIC", L"Choose a chat mode to begin.", WS_CHILD | WS_VISIBLE, 0);
