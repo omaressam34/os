@@ -31,3 +31,7 @@ Type into the bottom input field. Select Send or press Enter while the field has
 ## Editing a draft
 
 Press Escape while the message field has focus to clear the draft before sending.
+
+## Navigating controls
+
+Use Tab and Shift+Tab to move between controls. Ctrl+M focuses the message field, Ctrl+N selects the name, and Ctrl+H selects the address.
