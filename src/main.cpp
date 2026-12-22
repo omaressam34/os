@@ -405,6 +405,7 @@ void CreateControls(HWND window) {
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, kSendButton);
+    control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, kClearButton);
 }
 
 void LayoutControls(HWND window) {
