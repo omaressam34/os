@@ -27,3 +27,7 @@ Open two copies in the same Windows session and select Start Shared Memory Chat 
 ## Sending a draft
 
 Type into the bottom input field. Select Send or press Enter while the field has focus.
+
+## Editing a draft
+
+Press Escape while the message field has focus to clear the draft before sending.
