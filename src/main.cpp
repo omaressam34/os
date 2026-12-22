@@ -638,6 +638,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             SendMessageW(g_hostEdit, EM_SETSEL, 0, -1);
             continue;
         }
+        if (message.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'L') {
+            SendMessageW(window, WM_COMMAND, MAKEWPARAM(kClearButton, BN_CLICKED), 0);
+            continue;
+        }
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
