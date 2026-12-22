@@ -391,7 +391,7 @@ void CreateControls(HWND window) {
         return handle;
     };
     control(0, L"STATIC", L"Name", WS_CHILD | WS_VISIBLE, kNameLabel);
-    g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kNameEdit);
+    g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kNameEdit);
     SendMessageW(g_nameEdit, EM_SETLIMITTEXT, 31, 0);
     control(0, L"STATIC", L"Server address", WS_CHILD | WS_VISIBLE, kHostLabel);
     g_hostEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"127.0.0.1", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, kHostEdit);
