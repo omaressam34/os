@@ -513,6 +513,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         case kClearButton:
             SetWindowTextW(g_transcript, L"");
             SetStatus(L"Conversation view cleared.");
+            SetFocus(g_messageEdit);
             return 0;
         case kSendButton: {
             const std::wstring text = WindowText(g_messageEdit);
