@@ -93,3 +93,5 @@ With the Visual Studio multi-configuration generator, the Release executable is 
 | Ctrl+N | Select the display name |
 | Ctrl+H | Select the server address |
 | F1 | Show keyboard help |
+
+The **Clear view** button clears the transcript in the current window.
