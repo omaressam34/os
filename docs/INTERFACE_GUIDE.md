@@ -19,3 +19,7 @@ Select Start TCP Server in the window that will host the conversation. Open a se
 ## Connecting a client
 
 Enter the server address and select Connect. The status line reports whether the connection succeeded.
+
+## Starting shared chat
+
+Open two copies in the same Windows session and select Start Shared Memory Chat in each.
