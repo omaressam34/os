@@ -79,3 +79,7 @@ Press **Ctrl+L** to clear the current window transcript.
 ## Copy shortcut
 
 Press **Ctrl+C** outside the message field to copy the transcript.
+
+## Draft shortcut
+
+Press **Escape** in the message field to clear the unsent draft.
