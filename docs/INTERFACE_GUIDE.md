@@ -39,3 +39,7 @@ Use Tab and Shift+Tab to move between controls. Ctrl+M focuses the message field
 ## Clearing the transcript
 
 Select Clear view or press Ctrl+L to clear the transcript in the current window. Other windows and the active connection remain open.
+
+## Copying the conversation
+
+Select **Copy** to copy the visible transcript as Unicode text.
