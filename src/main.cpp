@@ -538,6 +538,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             if (!OpenClipboard(window)) {
                 GlobalFree(memory);
                 SetStatus(L"Could not open the clipboard.");
+                SetFocus(g_messageEdit);
                 return 0;
             }
             EmptyClipboard();
