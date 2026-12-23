@@ -513,6 +513,36 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
                 SetStatus(L"Could not initialize the shared-memory room or semaphore.");
             }
             return 0;
+        case kCopyButton: {
+            const int length = GetWindowTextLengthW(g_transcript);
+            if (length == 0) {
+                SetStatus(L"The conversation view is empty.");
+                return 0;
+            }
+            HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, (static_cast<SIZE_T>(length) + 1) * sizeof(wchar_t));
+            if (!memory) {
+                SetStatus(L"Could not copy the conversation.");
+                return 0;
+            }
+            auto* text = static_cast<wchar_t*>(GlobalLock(memory));
+            GetWindowTextW(g_transcript, text, length + 1);
+            GlobalUnlock(memory);
+            if (!OpenClipboard(window)) {
+                GlobalFree(memory);
+                SetStatus(L"Could not open the clipboard.");
+                return 0;
+            }
+            EmptyClipboard();
+            if (!SetClipboardData(CF_UNICODETEXT, memory)) {
+                CloseClipboard();
+                GlobalFree(memory);
+                SetStatus(L"Could not copy the conversation.");
+                return 0;
+            }
+            CloseClipboard();
+            SetStatus(L"Conversation copied to the clipboard.");
+            return 0;
+        }
         case kClearButton:
             SetWindowTextW(g_transcript, L"");
             SetStatus(L"Conversation view cleared.");
