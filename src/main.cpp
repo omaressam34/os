@@ -529,7 +529,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             }
             HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, (static_cast<SIZE_T>(length) + 1) * sizeof(wchar_t));
             if (!memory) {
-                SetStatus(L"Could not copy the conversation.");
+                SetStatus(L"Could not allocate memory for the transcript.");
                 return 0;
             }
             auto* text = static_cast<wchar_t*>(GlobalLock(memory));
