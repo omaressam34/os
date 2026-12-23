@@ -67,3 +67,7 @@ The Copy, Clear view, and Help buttons appear beside the status line.
 ## Copy button
 
 Select **Copy** to place the visible conversation in the clipboard.
+
+## Help button
+
+Select **Help** to review the keyboard controls.
