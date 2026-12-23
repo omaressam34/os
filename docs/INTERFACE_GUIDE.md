@@ -83,3 +83,7 @@ Press **Ctrl+C** outside the message field to copy the transcript.
 ## Draft shortcut
 
 Press **Escape** in the message field to clear the unsent draft.
+
+## Send shortcut
+
+Press **Enter** in the message field to send the draft.
