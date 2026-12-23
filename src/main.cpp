@@ -407,6 +407,7 @@ void CreateControls(HWND window) {
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kClearButton);
+    control(0, L"BUTTON", L"Copy", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kCopyButton);
 }
 
 void LayoutControls(HWND window) {
