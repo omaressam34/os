@@ -548,6 +548,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             }
             CloseClipboard();
             SetStatus(L"Conversation copied to the clipboard.");
+            SetFocus(g_messageEdit);
             return 0;
         }
         case kClearButton:
