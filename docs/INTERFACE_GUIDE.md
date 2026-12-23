@@ -47,3 +47,7 @@ Select **Copy** to copy the visible transcript as Unicode text.
 ## Copy shortcut
 
 Press **Ctrl+C** outside the message field to copy the visible transcript.
+
+## Copy feedback
+
+The status line confirms whether the transcript was copied.
