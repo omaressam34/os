@@ -524,6 +524,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             const int length = GetWindowTextLengthW(g_transcript);
             if (length == 0) {
                 SetStatus(L"The conversation view is empty.");
+                SetFocus(g_messageEdit);
                 return 0;
             }
             HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, (static_cast<SIZE_T>(length) + 1) * sizeof(wchar_t));
