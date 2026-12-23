@@ -517,6 +517,9 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
                 SetStatus(L"Could not initialize the shared-memory room or semaphore.");
             }
             return 0;
+        case kHelpButton:
+            MessageBoxW(window, L"Enter sends a message. Escape clears the draft.\nCtrl+M focuses the message input.\nCtrl+N selects the name.\nCtrl+H selects the server address.\nCtrl+C copies the transcript.\nCtrl+L clears the transcript.", L"Chat Controls", MB_OK | MB_ICONINFORMATION);
+            return 0;
         case kCopyButton: {
             const int length = GetWindowTextLengthW(g_transcript);
             if (length == 0) {
