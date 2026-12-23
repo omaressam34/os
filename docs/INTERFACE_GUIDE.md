@@ -43,3 +43,7 @@ Select Clear view or press Ctrl+L to clear the transcript in the current window.
 ## Copying the conversation
 
 Select **Copy** to copy the visible transcript as Unicode text.
+
+## Copy shortcut
+
+Press **Ctrl+C** outside the message field to copy the visible transcript.
