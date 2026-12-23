@@ -87,3 +87,7 @@ Press **Escape** in the message field to clear the unsent draft.
 ## Send shortcut
 
 Press **Enter** in the message field to send the draft.
+
+## Focus message field
+
+Press **Ctrl+M** to return focus to the message field.
