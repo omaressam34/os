@@ -95,3 +95,7 @@ Press **Ctrl+M** to return focus to the message field.
 ## Choose a display name
 
 Press **Ctrl+N** to select the display name.
+
+## Choose a server address
+
+Press **Ctrl+H** to select the server address.
