@@ -63,3 +63,7 @@ Select **Help** to see the keyboard shortcuts.
 ## Transcript controls
 
 The Copy, Clear view, and Help buttons appear beside the status line.
+
+## Copy button
+
+Select **Copy** to place the visible conversation in the clipboard.
