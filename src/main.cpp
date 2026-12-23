@@ -545,7 +545,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             if (!SetClipboardData(CF_UNICODETEXT, memory)) {
                 CloseClipboard();
                 GlobalFree(memory);
-                SetStatus(L"Could not copy the conversation.");
+                SetStatus(L"Could not place the transcript on the clipboard.");
                 return 0;
             }
             CloseClipboard();
