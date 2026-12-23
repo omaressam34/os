@@ -51,3 +51,7 @@ Press **Ctrl+C** outside the message field to copy the visible transcript.
 ## Copy feedback
 
 The status line confirms whether the transcript was copied.
+
+## Empty transcript
+
+If the transcript is empty, the status line reports that there is nothing to copy.
