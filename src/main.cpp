@@ -30,6 +30,7 @@ constexpr int kConnectButton = 106;
 constexpr int kSharedButton = 107;
 constexpr int kSendButton = 108;
 constexpr int kClearButton = 112;
+constexpr int kCopyButton = 113;
 constexpr int kNameLabel = 109;
 constexpr int kHostLabel = 110;
 constexpr int kPortLabel = 111;
