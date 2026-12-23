@@ -75,3 +75,7 @@ Select **Help** to review the keyboard controls.
 ## Clear view shortcut
 
 Press **Ctrl+L** to clear the current window transcript.
+
+## Copy shortcut
+
+Press **Ctrl+C** outside the message field to copy the transcript.
