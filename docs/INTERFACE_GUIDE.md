@@ -55,3 +55,11 @@ The status line confirms whether the transcript was copied.
 ## Empty transcript
 
 If the transcript is empty, the status line reports that there is nothing to copy.
+
+## Help button
+
+Select **Help** to see the keyboard shortcuts.
+
+## Transcript controls
+
+The Copy, Clear view, and Help buttons appear beside the status line.
