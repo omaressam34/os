@@ -71,3 +71,7 @@ Select **Copy** to place the visible conversation in the clipboard.
 ## Help button
 
 Select **Help** to review the keyboard controls.
+
+## Clear view shortcut
+
+Press **Ctrl+L** to clear the current window transcript.
