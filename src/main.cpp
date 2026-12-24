@@ -50,6 +50,10 @@ struct SharedRoom {
     SharedMessage messages[kMessageCapacity];
 };
 
+constexpr COLORREF kCanvasColor = RGB(24, 30, 40);
+constexpr COLORREF kFieldColor = RGB(35, 43, 56);
+constexpr COLORREF kTextColor = RGB(232, 238, 247);
+constexpr COLORREF kMutedColor = RGB(164, 180, 200);
 HWND g_window = nullptr;
 HWND g_hostEdit = nullptr;
 HWND g_nameEdit = nullptr;
