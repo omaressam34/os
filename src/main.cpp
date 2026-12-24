@@ -392,6 +392,15 @@ bool SendSharedMessage(const std::wstring& sender, const std::wstring& text, LON
     return true;
 }
 
+void CreateInterfaceResources() {
+    g_uiFont = CreateFontW(-16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                           OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+    g_titleFont = CreateFontW(-24, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                              OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+    g_canvasBrush = CreateSolidBrush(kCanvasColor);
+    g_fieldBrush = CreateSolidBrush(kFieldColor);
+}
+
 void CreateControls(HWND window) {
     const HFONT font = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     auto control = [&](DWORD exStyle, const wchar_t* type, const wchar_t* text, DWORD style, int id) {
