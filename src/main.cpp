@@ -439,7 +439,9 @@ void LayoutControls(HWND window) {
     constexpr int margin = 12;
     constexpr int row = 28;
     constexpr int gap = 8;
-    const int labelY = margin;
+    constexpr int headerHeight = 38;
+    MoveWindow(GetDlgItem(window, 115), margin, margin, width - 2 * margin, 32, TRUE);
+    const int labelY = margin + headerHeight;
     MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + 5, 38, 20, TRUE);
     MoveWindow(g_nameEdit, margin + 42, labelY, 120, row, TRUE);
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 174, labelY + 5, 94, 20, TRUE);
