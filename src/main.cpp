@@ -540,6 +540,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         CreateInterfaceResources();
         CreateControls(window);
         SetFocus(g_nameEdit);
+        SendMessageW(g_nameEdit, EM_SETSEL, 0, -1);
         return 0;
     case WM_SIZE:
         LayoutControls(window);
