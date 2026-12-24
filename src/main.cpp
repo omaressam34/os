@@ -495,6 +495,10 @@ void Shutdown() {
         g_clientThreads.clear();
     }
     CloseSharedRoom();
+    if (g_uiFont) DeleteObject(g_uiFont);
+    if (g_titleFont) DeleteObject(g_titleFont);
+    if (g_canvasBrush) DeleteObject(g_canvasBrush);
+    if (g_fieldBrush) DeleteObject(g_fieldBrush);
     WSACleanup();
 }
 
