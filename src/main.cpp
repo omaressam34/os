@@ -457,7 +457,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 174, labelY + 5, 94, 20, TRUE);
     MoveWindow(g_hostEdit, margin + 272, labelY, 150, row, TRUE);
     MoveWindow(GetDlgItem(window, kPortLabel), margin + 432, labelY + 5, 75, 20, TRUE);
-    int buttonY = labelY + row + gap;
+    const int buttonY = labelY + row + gap + 4;
     MoveWindow(GetDlgItem(window, kServerButton), margin, buttonY, 150, 30, TRUE);
     MoveWindow(GetDlgItem(window, kConnectButton), margin + 158, buttonY, 100, 30, TRUE);
     MoveWindow(GetDlgItem(window, kSharedButton), margin + 266, buttonY, 220, 30, TRUE);
