@@ -543,6 +543,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         SendMessageW(g_nameEdit, EM_SETSEL, 0, -1);
         return 0;
     case WM_SIZE:
+        if (wParam == SIZE_MINIMIZED) return 0;
         LayoutControls(window);
         return 0;
     case WM_GETMINMAXINFO: {
