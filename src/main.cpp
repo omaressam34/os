@@ -500,8 +500,26 @@ void Shutdown() {
 
 LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
+    case WM_ERASEBKGND: {
+        if (!g_canvasBrush) break;
+        RECT area{};
+        GetClientRect(window, &area);
+        FillRect(reinterpret_cast<HDC>(wParam), &area, g_canvasBrush);
+        return 1;
+    }
+    case WM_CTLCOLORSTATIC:
+    case WM_CTLCOLOREDIT: {
+        HDC dc = reinterpret_cast<HDC>(wParam);
+        const bool field = message == WM_CTLCOLOREDIT || reinterpret_cast<HWND>(lParam) == g_transcript;
+        SetTextColor(dc, field ? kTextColor : kMutedColor);
+        SetBkColor(dc, field ? kFieldColor : kCanvasColor);
+        HBRUSH brush = field ? g_fieldBrush : g_canvasBrush;
+        if (brush) return reinterpret_cast<LRESULT>(brush);
+        break;
+    }
     case WM_CREATE:
         g_window = window;
+        CreateInterfaceResources();
         CreateControls(window);
         return 0;
     case WM_SIZE:
