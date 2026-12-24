@@ -463,7 +463,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kSharedButton), margin + 266, buttonY, 220, 30, TRUE);
     MoveWindow(g_status, margin, buttonY + 38, width - 2 * margin, 22, TRUE);
     MoveWindow(GetDlgItem(window, kClearButton), width - margin - 288, buttonY + 64, 92, 26, TRUE);
-    MoveWindow(GetDlgItem(window, kCopyButton), width - margin - 190, buttonY + 34, 92, 26, TRUE);
+    MoveWindow(GetDlgItem(window, kCopyButton), width - margin - 190, buttonY + 64, 92, 26, TRUE);
     MoveWindow(GetDlgItem(window, kHelpButton), width - margin - 92, buttonY + 34, 92, 26, TRUE);
     const int transcriptY = buttonY + 64;
     const int bottomRow = 40;
