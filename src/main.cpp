@@ -33,6 +33,7 @@ constexpr int kClearButton = 112;
 constexpr int kCopyButton = 113;
 constexpr int kHelpButton = 114;
 constexpr int kHeadingLabel = 115;
+constexpr int kSubtitleLabel = 116;
 constexpr UINT kSetCueBanner = 0x1501;
 constexpr int kNameLabel = 109;
 constexpr int kHostLabel = 110;
