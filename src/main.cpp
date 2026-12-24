@@ -416,6 +416,7 @@ void CreateControls(HWND window) {
     };
     HWND heading = control(0, L"STATIC", L"OS Chat Systems", WS_CHILD | WS_VISIBLE, kHeadingLabel);
     if (g_titleFont) SendMessageW(heading, WM_SETFONT, reinterpret_cast<WPARAM>(g_titleFont), TRUE);
+    control(0, L"STATIC", L"TCP network chat  /  Shared memory chat", WS_CHILD | WS_VISIBLE, kSubtitleLabel);
     control(0, L"STATIC", L"Name", WS_CHILD | WS_VISIBLE, kNameLabel);
     g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kNameEdit);
     SendMessageW(g_nameEdit, EM_SETLIMITTEXT, 31, 0);
