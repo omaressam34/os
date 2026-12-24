@@ -32,6 +32,8 @@ constexpr int kSendButton = 108;
 constexpr int kClearButton = 112;
 constexpr int kCopyButton = 113;
 constexpr int kHelpButton = 114;
+constexpr int kHeadingLabel = 115;
+constexpr UINT kSetCueBanner = 0x1501;
 constexpr int kNameLabel = 109;
 constexpr int kHostLabel = 110;
 constexpr int kPortLabel = 111;
@@ -409,7 +411,7 @@ void CreateControls(HWND window) {
         SendMessageW(handle, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
         return handle;
     };
-    HWND heading = control(0, L"STATIC", L"OS Chat Systems", WS_CHILD | WS_VISIBLE, 115);
+    HWND heading = control(0, L"STATIC", L"OS Chat Systems", WS_CHILD | WS_VISIBLE, kHeadingLabel);
     if (g_titleFont) SendMessageW(heading, WM_SETFONT, reinterpret_cast<WPARAM>(g_titleFont), TRUE);
     control(0, L"STATIC", L"Name", WS_CHILD | WS_VISIBLE, kNameLabel);
     g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kNameEdit);
@@ -425,7 +427,7 @@ void CreateControls(HWND window) {
                            ES_READONLY | WS_VSCROLL, kTranscript);
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
-    SendMessageW(g_messageEdit, EM_SETCUEBANNER, FALSE, reinterpret_cast<LPARAM>(L"Type a message..."));
+    SendMessageW(g_messageEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Type a message..."));
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kClearButton);
     control(0, L"BUTTON", L"Copy", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kCopyButton);
@@ -441,7 +443,7 @@ void LayoutControls(HWND window) {
     constexpr int row = 28;
     constexpr int gap = 8;
     constexpr int headerHeight = 38;
-    MoveWindow(GetDlgItem(window, 115), margin, margin, width - 2 * margin, 32, TRUE);
+    MoveWindow(GetDlgItem(window, kHeadingLabel), margin, margin, width - 2 * margin, 32, TRUE);
     const int labelY = margin + headerHeight;
     MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + 5, 38, 20, TRUE);
     MoveWindow(g_nameEdit, margin + 42, labelY, 120, row, TRUE);
@@ -452,7 +454,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kServerButton), margin, buttonY, 150, 30, TRUE);
     MoveWindow(GetDlgItem(window, kConnectButton), margin + 158, buttonY, 100, 30, TRUE);
     MoveWindow(GetDlgItem(window, kSharedButton), margin + 266, buttonY, 220, 30, TRUE);
-    MoveWindow(g_status, margin, buttonY + 36, width - 2 * margin - 100, 22, TRUE);
+    MoveWindow(g_status, margin, buttonY + 36, width - 2 * margin - 296, 22, TRUE);
     MoveWindow(GetDlgItem(window, kClearButton), width - margin - 288, buttonY + 34, 92, 26, TRUE);
     MoveWindow(GetDlgItem(window, kCopyButton), width - margin - 190, buttonY + 34, 92, 26, TRUE);
     MoveWindow(GetDlgItem(window, kHelpButton), width - margin - 92, buttonY + 34, 92, 26, TRUE);
