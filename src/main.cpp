@@ -528,7 +528,8 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_CTLCOLOREDIT: {
         HDC dc = reinterpret_cast<HDC>(wParam);
         const bool field = message == WM_CTLCOLOREDIT || reinterpret_cast<HWND>(lParam) == g_transcript;
-        SetTextColor(dc, field ? kTextColor : kMutedColor);
+        const bool heading = reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kHeadingLabel);
+        SetTextColor(dc, (field || heading) ? kTextColor : kMutedColor);
         SetBkColor(dc, field ? kFieldColor : kCanvasColor);
         HBRUSH brush = field ? g_fieldBrush : g_canvasBrush;
         if (brush) return reinterpret_cast<LRESULT>(brush);
