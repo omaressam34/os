@@ -473,7 +473,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kClearButton);
     control(0, L"BUTTON", L"Copy", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kCopyButton);
-    control(0, L"BUTTON", L"Help", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kHelpButton);
+    control(0, L"BUTTON", L"Help", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kHelpButton);
 }
 
 void LayoutControls(HWND window) {
