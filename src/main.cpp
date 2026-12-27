@@ -437,6 +437,11 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     HGDIOBJ oldFont = SelectObject(dc, font);
     DrawTextW(dc, caption, -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(dc, oldFont);
+    if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
+        InflateRect(&bounds, -4, -4);
+        DrawFocusRect(dc, &bounds);
+    }
+}
 
     const HFONT font = g_uiFont ? g_uiFont : static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     auto control = [&](DWORD exStyle, const wchar_t* type, const wchar_t* text, DWORD style, int id) {
