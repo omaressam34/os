@@ -481,7 +481,7 @@ void LayoutControls(HWND window) {
     GetClientRect(window, &client);
     const int width = client.right;
     const int height = client.bottom;
-    constexpr int margin = 12;
+    constexpr int margin = 18;
     constexpr int row = 28;
     constexpr int gap = 8;
     constexpr int headerHeight = 62;
