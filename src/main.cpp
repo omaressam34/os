@@ -411,7 +411,25 @@ void CreateInterfaceResources() {
     g_fieldBrush = CreateSolidBrush(kFieldColor);
 }
 
-void CreateControls(HWND window) {
+void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
+    HDC dc = item.hDC;
+    RECT bounds = item.rcItem;
+    const bool primary = item.CtlID == kSendButton;
+    const bool disabled = (item.itemState & ODS_DISABLED) != 0;
+    const bool pressed = (item.itemState & ODS_SELECTED) != 0;
+    const COLORREF fill = disabled ? kFieldColor : pressed ? kPressedColor : primary ? kPrimaryColor : kButtonColor;
+    HBRUSH brush = CreateSolidBrush(fill);
+    HPEN pen = CreatePen(PS_SOLID, 1, kButtonBorder);
+    HGDIOBJ oldBrush = SelectObject(dc, brush ? brush : GetStockObject(DC_BRUSH));
+    HGDIOBJ oldPen = SelectObject(dc, pen ? pen : GetStockObject(DC_PEN));
+    if (!brush) SetDCBrushColor(dc, fill);
+    if (!pen) SetDCPenColor(dc, kButtonBorder);
+    RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, 8, 8);
+    SelectObject(dc, oldPen);
+    SelectObject(dc, oldBrush);
+    if (pen) DeleteObject(pen);
+    if (brush) DeleteObject(brush);
+
     const HFONT font = g_uiFont ? g_uiFont : static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     auto control = [&](DWORD exStyle, const wchar_t* type, const wchar_t* text, DWORD style, int id) {
         HWND handle = CreateWindowExW(exStyle, type, text, style, 0, 0, 0, 0, window,
