@@ -429,7 +429,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     HGDIOBJ oldPen = SelectObject(dc, pen ? pen : GetStockObject(DC_PEN));
     if (!brush) SetDCBrushColor(dc, fill);
     if (!pen) SetDCPenColor(dc, kButtonBorder);
-    RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, 8, 8);
+    RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, 12, 12);
     SelectObject(dc, oldPen);
     SelectObject(dc, oldBrush);
     if (pen) DeleteObject(pen);
