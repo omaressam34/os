@@ -36,6 +36,7 @@ constexpr int kHeadingLabel = 115;
 constexpr int kSubtitleLabel = 116;
 constexpr int kTranscriptLabel = 117;
 constexpr int kComposeLabel = 118;
+constexpr int kStatusLabel = 119;
 constexpr UINT kSetCueBanner = 0x1501;
 constexpr int kNameLabel = 109;
 constexpr int kHostLabel = 110;
