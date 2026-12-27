@@ -422,7 +422,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     const bool disabled = (item.itemState & ODS_DISABLED) != 0;
     const bool pressed = (item.itemState & ODS_SELECTED) != 0;
     const bool hovered = (item.itemState & ODS_HOTLIGHT) != 0;
-    const COLORREF fill = disabled ? kFieldColor : pressed ? kPressedColor : primary ? kPrimaryColor : kButtonColor;
+    const COLORREF fill = disabled ? kFieldColor : pressed ? kPressedColor : hovered ? kHoverColor : primary ? kPrimaryColor : kButtonColor;
     HBRUSH brush = CreateSolidBrush(fill);
     HPEN pen = CreatePen(PS_SOLID, 1, kButtonBorder);
     HGDIOBJ oldBrush = SelectObject(dc, brush ? brush : GetStockObject(DC_BRUSH));
