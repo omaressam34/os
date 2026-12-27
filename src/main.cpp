@@ -470,7 +470,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     SendMessageW(g_messageEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Type a message..."));
-    control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, kSendButton);
+    control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kClearButton);
     control(0, L"BUTTON", L"Copy", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kCopyButton);
     control(0, L"BUTTON", L"Help", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, kHelpButton);
