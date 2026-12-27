@@ -437,7 +437,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     wchar_t caption[128]{};
     GetWindowTextW(item.hwndItem, caption, 128);
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, disabled ? kMutedColor : primary && !pressed ? kPrimaryText : kTextColor);
+    SetTextColor(dc, disabled ? kMutedColor : primary && !pressed && !hovered ? kPrimaryText : kTextColor);
     HFONT font = g_uiFont ? g_uiFont : static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     HGDIOBJ oldFont = SelectObject(dc, font);
     DrawTextW(dc, caption, -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
