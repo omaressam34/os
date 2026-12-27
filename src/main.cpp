@@ -61,6 +61,7 @@ constexpr COLORREF kTextColor = RGB(232, 238, 247);
 constexpr COLORREF kMutedColor = RGB(164, 180, 200);
 constexpr COLORREF kButtonColor = RGB(43, 55, 72);
 constexpr COLORREF kButtonBorder = RGB(66, 83, 105);
+constexpr COLORREF kPrimaryColor = RGB(94, 190, 245);
 HWND g_window = nullptr;
 HWND g_hostEdit = nullptr;
 HWND g_nameEdit = nullptr;
