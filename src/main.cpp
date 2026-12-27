@@ -495,7 +495,7 @@ void LayoutControls(HWND window) {
     constexpr int margin = 18;
     constexpr int row = 32;
     constexpr int gap = 8;
-    constexpr int headerHeight = 62;
+    constexpr int headerHeight = 70;
     MoveWindow(GetDlgItem(window, kHeadingLabel), margin, margin, width - 2 * margin, 32, TRUE);
     MoveWindow(GetDlgItem(window, kSubtitleLabel), margin, margin + 32, width - 2 * margin, 22, TRUE);
     const int labelY = margin + headerHeight;
