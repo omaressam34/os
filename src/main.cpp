@@ -472,7 +472,7 @@ void CreateControls(HWND window) {
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
                            ES_READONLY | WS_VSCROLL, kTranscript);
     SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(8, 8));
-    control(0, L"STATIC", L"Message", WS_CHILD | WS_VISIBLE, kComposeLabel);
+    control(0, L"STATIC", L"Message  /  Enter to send", WS_CHILD | WS_VISIBLE, kComposeLabel);
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     SendMessageW(g_messageEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(8, 8));
