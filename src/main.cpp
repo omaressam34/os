@@ -500,7 +500,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kSubtitleLabel), margin, margin + 35, width - 2 * margin, 22, TRUE);
     const int labelY = margin + headerHeight;
     MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + 5, 38, 20, TRUE);
-    MoveWindow(g_nameEdit, margin + 42, labelY, 120, row, TRUE);
+    MoveWindow(g_nameEdit, margin + 46, labelY, 116, row, TRUE);
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 174, labelY + 5, 94, 20, TRUE);
     MoveWindow(g_hostEdit, margin + 272, labelY, 150, row, TRUE);
     MoveWindow(GetDlgItem(window, kPortLabel), margin + 432, labelY + 5, 75, 20, TRUE);
