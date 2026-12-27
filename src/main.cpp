@@ -443,6 +443,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     }
 }
 
+void CreateControls(HWND window) {
     const HFONT font = g_uiFont ? g_uiFont : static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     auto control = [&](DWORD exStyle, const wchar_t* type, const wchar_t* text, DWORD style, int id) {
         HWND handle = CreateWindowExW(exStyle, type, text, style, 0, 0, 0, 0, window,
@@ -495,12 +496,12 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kPortLabel), margin + 432, labelY + 5, 75, 20, TRUE);
     const int buttonY = labelY + row + gap + 4;
     MoveWindow(GetDlgItem(window, kServerButton), margin, buttonY, 150, 34, TRUE);
-    MoveWindow(GetDlgItem(window, kConnectButton), margin + 158, buttonY, 100, 30, TRUE);
-    MoveWindow(GetDlgItem(window, kSharedButton), margin + 266, buttonY, 220, 30, TRUE);
-    MoveWindow(g_status, margin, buttonY + 38, width - 2 * margin, 22, TRUE);
-    MoveWindow(GetDlgItem(window, kClearButton), width - margin - 288, buttonY + 64, 92, 26, TRUE);
-    MoveWindow(GetDlgItem(window, kCopyButton), width - margin - 190, buttonY + 64, 92, 26, TRUE);
-    MoveWindow(GetDlgItem(window, kHelpButton), width - margin - 92, buttonY + 64, 92, 26, TRUE);
+    MoveWindow(GetDlgItem(window, kConnectButton), margin + 158, buttonY, 100, 34, TRUE);
+    MoveWindow(GetDlgItem(window, kSharedButton), margin + 266, buttonY, 220, 34, TRUE);
+    MoveWindow(g_status, margin, buttonY + 42, width - 2 * margin, 22, TRUE);
+    MoveWindow(GetDlgItem(window, kClearButton), width - margin - 288, buttonY + 68, 92, 26, TRUE);
+    MoveWindow(GetDlgItem(window, kCopyButton), width - margin - 190, buttonY + 68, 92, 26, TRUE);
+    MoveWindow(GetDlgItem(window, kHelpButton), width - margin - 92, buttonY + 68, 92, 26, TRUE);
     MoveWindow(GetDlgItem(window, kTranscriptLabel), margin, buttonY + 67, 160, 22, TRUE);
     const int transcriptY = buttonY + 98;
     const int bottomRow = 40;
