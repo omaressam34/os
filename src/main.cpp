@@ -507,7 +507,7 @@ void LayoutControls(HWND window) {
     const int buttonY = labelY + row + gap + 8;
     MoveWindow(GetDlgItem(window, kServerButton), margin, buttonY, 150, 36, TRUE);
     MoveWindow(GetDlgItem(window, kConnectButton), margin + 160, buttonY, 100, 36, TRUE);
-    MoveWindow(GetDlgItem(window, kSharedButton), margin + 266, buttonY, 220, 34, TRUE);
+    MoveWindow(GetDlgItem(window, kSharedButton), margin + 270, buttonY, 220, 36, TRUE);
     MoveWindow(GetDlgItem(window, kStatusLabel), margin, buttonY + 42, 52, 22, TRUE);
     MoveWindow(g_status, margin + 58, buttonY + 42, width - 2 * margin - 58, 22, TRUE);
     MoveWindow(GetDlgItem(window, kClearButton), width - margin - 288, buttonY + 68, 92, 26, TRUE);
