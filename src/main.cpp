@@ -464,6 +464,7 @@ void CreateControls(HWND window) {
     control(0, L"BUTTON", L"Start TCP Server", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kServerButton);
     control(0, L"BUTTON", L"Connect", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kConnectButton);
     control(0, L"BUTTON", L"Start Shared Memory Chat", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kSharedButton);
+    control(0, L"STATIC", L"Status", WS_CHILD | WS_VISIBLE, kStatusLabel);
     g_status = control(0, L"STATIC", L"Choose a chat mode to begin.", WS_CHILD | WS_VISIBLE, 0);
     control(0, L"STATIC", L"Conversation", WS_CHILD | WS_VISIBLE, kTranscriptLabel);
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
