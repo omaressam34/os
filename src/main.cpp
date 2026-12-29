@@ -588,7 +588,14 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         if (!g_canvasBrush) break;
         RECT area{};
         GetClientRect(window, &area);
-        FillRect(reinterpret_cast<HDC>(wParam), &area, g_canvasBrush);
+        HDC dc = reinterpret_cast<HDC>(wParam);
+        FillRect(dc, &area, g_canvasBrush);
+        RECT rule{18, 78, area.right - 18, 79};
+        HBRUSH divider = CreateSolidBrush(kDividerColor);
+        if (divider) { FillRect(dc, &rule, divider); DeleteObject(divider); }
+        RECT accent{18, 78, 82, 80};
+        HBRUSH highlight = CreateSolidBrush(kAccentColor);
+        if (highlight) { FillRect(dc, &accent, highlight); DeleteObject(highlight); }
         return 1;
     }
     case WM_DRAWITEM: {
