@@ -76,6 +76,7 @@ HWND g_messageEdit = nullptr;
 HWND g_status = nullptr;
 HFONT g_uiFont = nullptr;
 HFONT g_titleFont = nullptr;
+HFONT g_sectionFont = nullptr;
 HBRUSH g_canvasBrush = nullptr;
 HBRUSH g_fieldBrush = nullptr;
 std::atomic<SOCKET> g_listener{INVALID_SOCKET};
@@ -411,6 +412,8 @@ void CreateInterfaceResources() {
                            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
     g_titleFont = CreateFontW(-24, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
                               OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+    g_sectionFont = CreateFontW(-16, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                                OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
     g_canvasBrush = CreateSolidBrush(kCanvasColor);
     g_fieldBrush = CreateSolidBrush(kFieldColor);
 }
@@ -558,6 +561,7 @@ void Shutdown() {
     CloseSharedRoom();
     if (g_uiFont) DeleteObject(g_uiFont);
     if (g_titleFont) DeleteObject(g_titleFont);
+    if (g_sectionFont) DeleteObject(g_sectionFont);
     if (g_canvasBrush) DeleteObject(g_canvasBrush);
     if (g_fieldBrush) DeleteObject(g_fieldBrush);
     WSACleanup();
