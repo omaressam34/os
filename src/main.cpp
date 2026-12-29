@@ -828,6 +828,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             SetFocus(g_messageEdit);
             continue;
         }
+        if (message.message == WM_KEYDOWN && message.hwnd == g_transcript && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'A') {
+            SendMessageW(g_transcript, EM_SETSEL, 0, -1);
+            continue;
+        }
         if (message.message == WM_KEYDOWN && message.wParam == VK_TAB) {
             const BOOL previous = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
             HWND next = GetNextDlgTabItem(window, GetFocus(), previous);
