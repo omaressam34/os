@@ -596,6 +596,9 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         RECT accent{18, 78, 82, 80};
         HBRUSH highlight = CreateSolidBrush(kAccentColor);
         if (highlight) { FillRect(dc, &accent, highlight); DeleteObject(highlight); }
+        RECT lowerRule{18, 201, area.right - 18, 202};
+        HBRUSH lower = CreateSolidBrush(kDividerColor);
+        if (lower) { FillRect(dc, &lowerRule, lower); DeleteObject(lower); }
         return 1;
     }
     case WM_DRAWITEM: {
