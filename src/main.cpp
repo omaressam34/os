@@ -482,6 +482,7 @@ void CreateControls(HWND window) {
     g_status = control(0, L"STATIC", L"Choose a chat mode to begin.", WS_CHILD | WS_VISIBLE, 0);
     HWND conversationHeading = control(0, L"STATIC", L"Conversation", WS_CHILD | WS_VISIBLE, kTranscriptLabel);
     if (g_sectionFont) SendMessageW(conversationHeading, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
+    g_conversationCount = control(0, L"STATIC", L"0 messages", WS_CHILD | WS_VISIBLE, 121);
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
                            ES_READONLY | WS_VSCROLL | WS_TABSTOP, kTranscript);
     SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(8, 8));
