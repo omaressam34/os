@@ -815,7 +815,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             SendMessageW(g_hostEdit, EM_SETSEL, 0, -1);
             continue;
         }
-        if (message.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'C' && GetFocus() != g_messageEdit) {
+        if (message.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'C' && GetFocus() != g_messageEdit && GetFocus() != g_nameEdit && GetFocus() != g_hostEdit && GetFocus() != g_transcript) {
             SendMessageW(window, WM_COMMAND, MAKEWPARAM(kCopyButton, BN_CLICKED), 0);
             continue;
         }
