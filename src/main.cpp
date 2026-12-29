@@ -697,6 +697,8 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         }
         case kClearButton:
             SetWindowTextW(g_transcript, L"");
+            g_lineCount = 0;
+            SetWindowTextW(g_conversationCount, L"0 messages");
             SetStatus(L"Conversation view cleared.");
             SetFocus(g_messageEdit);
             return 0;
