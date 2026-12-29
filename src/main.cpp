@@ -473,6 +473,7 @@ void CreateControls(HWND window) {
     control(0, L"STATIC", L"Network sockets  /  Local shared memory", WS_CHILD | WS_VISIBLE, kSubtitleLabel);
     control(0, L"STATIC", L"Name", WS_CHILD | WS_VISIBLE, kNameLabel);
     g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kNameEdit);
+    SendMessageW(g_nameEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Your name"));
     SendMessageW(g_nameEdit, EM_SETLIMITTEXT, 31, 0);
     SendMessageW(g_nameEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(6, 6));
     control(0, L"STATIC", L"Server address", WS_CHILD | WS_VISIBLE, kHostLabel);
