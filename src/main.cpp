@@ -525,6 +525,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kCopyButton), width - margin - 190, buttonY + 68, 92, 26, TRUE);
     MoveWindow(GetDlgItem(window, kHelpButton), width - margin - 92, buttonY + 68, 92, 26, TRUE);
     MoveWindow(GetDlgItem(window, kTranscriptLabel), margin, buttonY + 67, 160, 22, TRUE);
+    MoveWindow(g_conversationCount, margin + 150, buttonY + 67, 160, 22, TRUE);
     const int transcriptY = buttonY + 98;
     const int bottomRow = 46;
     const int composerY = height - bottomRow - margin;
