@@ -481,7 +481,7 @@ void CreateControls(HWND window) {
     HWND conversationHeading = control(0, L"STATIC", L"Conversation", WS_CHILD | WS_VISIBLE, kTranscriptLabel);
     if (g_sectionFont) SendMessageW(conversationHeading, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
-                           ES_READONLY | WS_VSCROLL, kTranscript);
+                           ES_READONLY | WS_VSCROLL | WS_TABSTOP, kTranscript);
     SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(8, 8));
     control(0, L"STATIC", L"Message  /  Enter to send  /  Esc to clear", WS_CHILD | WS_VISIBLE, kComposeLabel);
     g_draftCount = control(0, L"STATIC", L"0 / 900", WS_CHILD | WS_VISIBLE | SS_RIGHT, kDraftCountLabel);
