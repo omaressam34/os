@@ -597,7 +597,8 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         const bool heading = reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kHeadingLabel);
         const bool statusLabel = reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kStatusLabel) ||
                                  reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kTranscriptLabel);
-        SetTextColor(dc, (field || heading || statusLabel) ? kTextColor : kMutedColor);
+        const bool nearLimit = reinterpret_cast<HWND>(lParam) == g_draftCount && g_messageEdit && GetWindowTextLengthW(g_messageEdit) >= 850;
+        SetTextColor(dc, nearLimit ? kAccentColor : (field || heading || statusLabel) ? kTextColor : kMutedColor);
         SetBkColor(dc, field ? kFieldColor : kCanvasColor);
         HBRUSH brush = field ? g_fieldBrush : g_canvasBrush;
         if (brush) return reinterpret_cast<LRESULT>(brush);
