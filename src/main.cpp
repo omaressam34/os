@@ -486,7 +486,7 @@ void CreateControls(HWND window) {
     control(0, L"BUTTON", L"Open Shared Memory Chat", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kSharedButton);
     HWND statusHeading = control(0, L"STATIC", L"Status", WS_CHILD | WS_VISIBLE, kStatusLabel);
     if (g_sectionFont) SendMessageW(statusHeading, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
-    g_status = control(0, L"STATIC", L"Choose a chat mode to begin.", WS_CHILD | WS_VISIBLE, 0);
+    g_status = control(0, L"STATIC", L"Start a TCP server, connect to one, or open shared memory chat.", WS_CHILD | WS_VISIBLE, 0);
     HWND conversationHeading = control(0, L"STATIC", L"Conversation", WS_CHILD | WS_VISIBLE, kTranscriptLabel);
     if (g_sectionFont) SendMessageW(conversationHeading, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
     g_conversationCount = control(0, L"STATIC", L"0 messages", WS_CHILD | WS_VISIBLE, 121);
