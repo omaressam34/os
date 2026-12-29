@@ -621,6 +621,10 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         return 0;
     }
     case WM_COMMAND:
+        if (LOWORD(wParam) == kMessageEdit && HIWORD(wParam) == EN_CHANGE && g_draftCount) {
+            const std::wstring count = std::to_wstring(GetWindowTextLengthW(g_messageEdit)) + L" / 900";
+            SetWindowTextW(g_draftCount, count.c_str());
+        }
         switch (LOWORD(wParam)) {
         case kServerButton:
             if (g_serverThread.joinable()) g_serverThread.join();
