@@ -133,6 +133,11 @@ void PostText(UINT message, std::wstring text) {
 }
 
 void AppendLine(const std::wstring& line) {
+    ++g_lineCount;
+    if (g_conversationCount) {
+        const std::wstring count = std::to_wstring(g_lineCount) + (g_lineCount == 1 ? L" message" : L" messages");
+        SetWindowTextW(g_conversationCount, count.c_str());
+    }
     const int end = GetWindowTextLengthW(g_transcript);
     SendMessageW(g_transcript, EM_SETSEL, end, end);
     SendMessageW(g_transcript, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>((line + L"\r\n").c_str()));
