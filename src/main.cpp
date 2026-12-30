@@ -549,7 +549,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kComposeLabel), margin, composerY - 26, 300, 20, TRUE);
     MoveWindow(g_draftCount, width - margin - 110, composerY - 26, 110, 20, TRUE);
     MoveWindow(g_transcript, margin, transcriptY, width - 2 * margin, height - transcriptY - bottomRow - margin - 28, TRUE);
-    MoveWindow(g_messageEdit, margin, height - bottomRow - margin, width - 2 * margin - 106, bottomRow, TRUE);
+    MoveWindow(g_messageEdit, margin, height - bottomRow - margin, width - 2 * margin - 120, bottomRow, TRUE);
     MoveWindow(GetDlgItem(window, kSendButton), width - margin - 110, height - bottomRow - margin, 110, bottomRow, TRUE);
 }
 
