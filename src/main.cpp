@@ -537,7 +537,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kSharedButton), margin + 288, buttonY, 230, 38, TRUE);
     MoveWindow(GetDlgItem(window, kStatusLabel), margin, buttonY + 46, 56, 22, TRUE);
     MoveWindow(g_status, margin + 64, buttonY + 46, width - 2 * margin - 64, 22, TRUE);
-    MoveWindow(GetDlgItem(window, kClearButton), width - margin - 300, buttonY + 68, 100, 28, TRUE);
+    MoveWindow(GetDlgItem(window, kClearButton), width - margin - 312, buttonY + 78, 104, 32, TRUE);
     MoveWindow(GetDlgItem(window, kCopyButton), width - margin - 192, buttonY + 68, 100, 28, TRUE);
     MoveWindow(GetDlgItem(window, kHelpButton), width - margin - 84, buttonY + 68, 84, 28, TRUE);
     MoveWindow(GetDlgItem(window, kTranscriptLabel), margin, buttonY + 68, 150, 22, TRUE);
