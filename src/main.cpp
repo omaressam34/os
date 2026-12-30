@@ -693,7 +693,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             }
             return 0;
         case kHelpButton:
-            MessageBoxW(window, L"Enter sends a message. Escape clears the draft.\nCtrl+M focuses the message input.\nCtrl+N selects the name.\nCtrl+H selects the server address.\nCtrl+C copies the transcript.\nCtrl+L clears the transcript.\nTab to the conversation to select text with Ctrl+A.", L"Chat Controls", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(window, L"Enter sends a message. Escape clears the draft.\nCtrl+M focuses the message input.\nCtrl+N selects the name.\nCtrl+H selects the server address.\nCtrl+C copies the transcript.\nCtrl+L clears the transcript.\nCopy view copies the full conversation.\nClear view removes the displayed conversation.\nTab to the conversation to select text with Ctrl+A.", L"Chat Controls", MB_OK | MB_ICONINFORMATION);
             return 0;
         case kCopyButton: {
             const int length = GetWindowTextLengthW(g_transcript);
