@@ -460,7 +460,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     DrawTextW(dc, caption, -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(dc, oldFont);
     if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
-        InflateRect(&bounds, -5, -5);
+        InflateRect(&bounds, -6, -6);
         DrawFocusRect(dc, &bounds);
     }
 }
