@@ -139,6 +139,8 @@ void PostText(UINT message, std::wstring text) {
 
 void AppendLine(const std::wstring& line) {
     ++g_lineCount;
+    EnableWindow(GetDlgItem(g_window, kClearButton), TRUE);
+    EnableWindow(GetDlgItem(g_window, kCopyButton), TRUE);
     if (g_conversationCount) {
         const std::wstring count = std::to_wstring(g_lineCount) + (g_lineCount == 1 ? L" message" : L" messages");
         SetWindowTextW(g_conversationCount, count.c_str());
@@ -508,8 +510,8 @@ void CreateControls(HWND window) {
     SendMessageW(g_messageEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
     SendMessageW(g_messageEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Write a message..."));
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kSendButton);
-    control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kClearButton);
-    control(0, L"BUTTON", L"Copy view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kCopyButton);
+    control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kClearButton);
+    control(0, L"BUTTON", L"Copy view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kCopyButton);
     control(0, L"BUTTON", L"Help", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kHelpButton);
 }
 
@@ -732,6 +734,8 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         case kClearButton:
             SetWindowTextW(g_transcript, L"");
             g_lineCount = 0;
+            EnableWindow(GetDlgItem(window, kClearButton), FALSE);
+            EnableWindow(GetDlgItem(window, kCopyButton), FALSE);
             SetWindowTextW(g_conversationCount, L"0 messages");
             SetStatus(L"Conversation view cleared.");
             SetFocus(g_messageEdit);
