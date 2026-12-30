@@ -527,7 +527,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kConnectionLabel), margin, sectionY, 180, 22, TRUE);
     const int labelY = sectionY + 26;
     MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + (row - 20) / 2, 42, 20, TRUE);
-    MoveWindow(g_nameEdit, margin + 46, labelY, 116, row, TRUE);
+    MoveWindow(g_nameEdit, margin + 50, labelY, 132, row, TRUE);
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 176, labelY + 5, 94, 20, TRUE);
     MoveWindow(g_hostEdit, margin + 274, labelY, 154, row, TRUE);
     MoveWindow(GetDlgItem(window, kPortLabel), margin + 440, labelY + 5, 75, 20, TRUE);
