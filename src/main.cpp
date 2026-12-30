@@ -507,7 +507,7 @@ void CreateControls(HWND window) {
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     SendMessageW(g_messageEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
     SendMessageW(g_messageEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Write a message..."));
-    control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kSendButton);
+    control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kClearButton);
     control(0, L"BUTTON", L"Copy view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kCopyButton);
     control(0, L"BUTTON", L"Help", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kHelpButton);
@@ -666,6 +666,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_COMMAND:
         if (LOWORD(wParam) == kMessageEdit && HIWORD(wParam) == EN_CHANGE && g_draftCount) {
             const std::wstring count = std::to_wstring(GetWindowTextLengthW(g_messageEdit)) + L" / 900 chars";
+            EnableWindow(GetDlgItem(window, kSendButton), GetWindowTextLengthW(g_messageEdit) > 0);
             SetWindowTextW(g_draftCount, count.c_str());
             InvalidateRect(g_draftCount, nullptr, TRUE);
         }
