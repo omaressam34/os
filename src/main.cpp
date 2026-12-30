@@ -514,7 +514,7 @@ void LayoutControls(HWND window) {
     const int height = client.bottom;
     constexpr int margin = kPageMargin;
     constexpr int row = 32;
-    constexpr int gap = 8;
+    constexpr int gap = kControlGap;
     constexpr int headerHeight = 70;
     MoveWindow(GetDlgItem(window, kHeadingLabel), margin, margin, width - 2 * margin, 34, TRUE);
     MoveWindow(GetDlgItem(window, kSubtitleLabel), margin, margin + 35, width - 2 * margin, 22, TRUE);
