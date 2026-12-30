@@ -546,7 +546,7 @@ void LayoutControls(HWND window) {
     const int transcriptY = buttonY + 118;
     const int bottomRow = 50;
     const int composerY = height - bottomRow - margin;
-    MoveWindow(GetDlgItem(window, kComposeLabel), margin, composerY - 26, 300, 20, TRUE);
+    MoveWindow(GetDlgItem(window, kComposeLabel), margin, composerY - 28, 300, 20, TRUE);
     MoveWindow(g_draftCount, width - margin - 110, composerY - 28, 110, 20, TRUE);
     MoveWindow(g_transcript, margin, transcriptY, width - 2 * margin, height - transcriptY - bottomRow - margin - 28, TRUE);
     MoveWindow(g_messageEdit, margin, height - bottomRow - margin, width - 2 * margin - 120, bottomRow, TRUE);
