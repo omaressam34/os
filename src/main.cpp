@@ -441,7 +441,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     const bool hovered = (item.itemState & ODS_HOTLIGHT) != 0;
     const COLORREF fill = disabled ? kFieldColor : pressed ? kPressedColor : hovered ? kHoverColor : primary ? kPrimaryColor : kButtonColor;
     HBRUSH brush = CreateSolidBrush(fill);
-    HPEN pen = CreatePen(PS_SOLID, 1, primary && !disabled ? kAccentColor : kButtonBorder);
+    HPEN pen = CreatePen(PS_SOLID, primary && !disabled ? 2 : 1, primary && !disabled ? kAccentColor : kButtonBorder);
     HGDIOBJ oldBrush = SelectObject(dc, brush ? brush : GetStockObject(DC_BRUSH));
     HGDIOBJ oldPen = SelectObject(dc, pen ? pen : GetStockObject(DC_PEN));
     if (!brush) SetDCBrushColor(dc, fill);
