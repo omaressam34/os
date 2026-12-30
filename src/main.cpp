@@ -502,7 +502,7 @@ void CreateControls(HWND window) {
                            ES_READONLY | WS_VSCROLL | WS_TABSTOP, kTranscript);
     SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
     control(0, L"STATIC", L"Message  /  Enter to send  /  Esc to clear", WS_CHILD | WS_VISIBLE, kComposeLabel);
-    g_draftCount = control(0, L"STATIC", L"0 / 900", WS_CHILD | WS_VISIBLE | SS_RIGHT, kDraftCountLabel);
+    g_draftCount = control(0, L"STATIC", L"0 / 900 chars", WS_CHILD | WS_VISIBLE | SS_RIGHT, kDraftCountLabel);
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     SendMessageW(g_messageEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
@@ -665,7 +665,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     }
     case WM_COMMAND:
         if (LOWORD(wParam) == kMessageEdit && HIWORD(wParam) == EN_CHANGE && g_draftCount) {
-            const std::wstring count = std::to_wstring(GetWindowTextLengthW(g_messageEdit)) + L" / 900";
+            const std::wstring count = std::to_wstring(GetWindowTextLengthW(g_messageEdit)) + L" / 900 chars";
             SetWindowTextW(g_draftCount, count.c_str());
             InvalidateRect(g_draftCount, nullptr, TRUE);
         }
