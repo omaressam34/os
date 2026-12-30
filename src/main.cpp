@@ -529,7 +529,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + (row - 20) / 2, 42, 20, TRUE);
     MoveWindow(g_nameEdit, margin + 50, labelY, 132, row, TRUE);
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 198, labelY + (row - 20) / 2, 94, 20, TRUE);
-    MoveWindow(g_hostEdit, margin + 274, labelY, 154, row, TRUE);
+    MoveWindow(g_hostEdit, margin + 298, labelY, 170, row, TRUE);
     MoveWindow(GetDlgItem(window, kPortLabel), margin + 440, labelY + 5, 75, 20, TRUE);
     const int buttonY = labelY + row + gap + 8;
     MoveWindow(GetDlgItem(window, kServerButton), margin, buttonY, 150, 36, TRUE);
