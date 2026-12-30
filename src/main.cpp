@@ -522,7 +522,7 @@ void LayoutControls(HWND window) {
     constexpr int row = kInputHeight;
     constexpr int gap = kControlGap;
     constexpr int headerHeight = 76;
-    MoveWindow(GetDlgItem(window, kHeadingLabel), margin, margin, width - 2 * margin, 34, TRUE);
+    MoveWindow(GetDlgItem(window, kHeadingLabel), margin, margin, width - 2 * margin, 36, TRUE);
     MoveWindow(GetDlgItem(window, kSubtitleLabel), margin, margin + 36, width - 2 * margin, 22, TRUE);
     const int sectionY = margin + headerHeight;
     MoveWindow(GetDlgItem(window, kConnectionLabel), margin, sectionY, 180, 22, TRUE);
