@@ -601,15 +601,24 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         GetClientRect(window, &area);
         HDC dc = reinterpret_cast<HDC>(wParam);
         FillRect(dc, &area, g_canvasBrush);
-        RECT rule{18, 78, area.right - 18, 79};
-        HBRUSH divider = CreateSolidBrush(kDividerColor);
-        if (divider) { FillRect(dc, &rule, divider); DeleteObject(divider); }
-        RECT accent{18, 78, 82, 80};
-        HBRUSH highlight = CreateSolidBrush(kAccentColor);
-        if (highlight) { FillRect(dc, &accent, highlight); DeleteObject(highlight); }
-        RECT lowerRule{18, 201, area.right - 18, 202};
-        HBRUSH lower = CreateSolidBrush(kDividerColor);
-        if (lower) { FillRect(dc, &lowerRule, lower); DeleteObject(lower); }
+        auto bottomOf = [&](int id) {
+            RECT rect{};
+            HWND child = GetDlgItem(window, id);
+            if (!child || !GetWindowRect(child, &rect)) return 0L;
+            MapWindowPoints(nullptr, window, reinterpret_cast<POINT*>(&rect), 2);
+            return rect.bottom;
+        };
+        const LONG headerRuleY = bottomOf(kSubtitleLabel) + 3;
+        const LONG statusRuleY = bottomOf(kStatusLabel) + 4;
+        if (headerRuleY > 3 && statusRuleY > headerRuleY) {
+            HBRUSH divider = CreateSolidBrush(kDividerColor);
+            RECT rule{ kPageMargin, headerRuleY, area.right - kPageMargin, headerRuleY + 1 };
+            RECT lower{ kPageMargin, statusRuleY, area.right - kPageMargin, statusRuleY + 1 };
+            if (divider) { FillRect(dc, &rule, divider); FillRect(dc, &lower, divider); DeleteObject(divider); }
+            HBRUSH highlight = CreateSolidBrush(kAccentColor);
+            RECT accent{ kPageMargin, headerRuleY, kPageMargin + 64, headerRuleY + 2 };
+            if (highlight) { FillRect(dc, &accent, highlight); DeleteObject(highlight); }
+        }
         return 1;
     }
     case WM_DRAWITEM: {
