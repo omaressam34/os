@@ -483,7 +483,7 @@ void CreateControls(HWND window) {
     g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kNameEdit);
     SendMessageW(g_nameEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Your name"));
     SendMessageW(g_nameEdit, EM_SETLIMITTEXT, 31, 0);
-    SendMessageW(g_nameEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(6, 6));
+    SendMessageW(g_nameEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(9, 9));
     control(0, L"STATIC", L"Server address", WS_CHILD | WS_VISIBLE, kHostLabel);
     g_hostEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"127.0.0.1", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kHostEdit);
     SendMessageW(g_hostEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Server IP or hostname"));
