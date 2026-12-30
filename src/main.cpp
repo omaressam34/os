@@ -57,6 +57,8 @@ struct SharedRoom {
     SharedMessage messages[kMessageCapacity];
 };
 
+constexpr int kPageMargin = 18;
+constexpr int kControlGap = 8;
 constexpr COLORREF kCanvasColor = RGB(24, 30, 40);
 constexpr COLORREF kFieldColor = RGB(35, 43, 56);
 constexpr COLORREF kTextColor = RGB(232, 238, 247);
@@ -510,7 +512,7 @@ void LayoutControls(HWND window) {
     GetClientRect(window, &client);
     const int width = client.right;
     const int height = client.bottom;
-    constexpr int margin = 18;
+    constexpr int margin = kPageMargin;
     constexpr int row = 32;
     constexpr int gap = 8;
     constexpr int headerHeight = 70;
