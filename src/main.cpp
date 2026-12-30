@@ -59,6 +59,8 @@ struct SharedRoom {
 
 constexpr int kPageMargin = 18;
 constexpr int kControlGap = 8;
+constexpr int kSectionGap = 12;
+constexpr int kInputHeight = 36;
 constexpr COLORREF kCanvasColor = RGB(24, 30, 40);
 constexpr COLORREF kFieldColor = RGB(35, 43, 56);
 constexpr COLORREF kTextColor = RGB(232, 238, 247);
@@ -513,7 +515,7 @@ void LayoutControls(HWND window) {
     const int width = client.right;
     const int height = client.bottom;
     constexpr int margin = kPageMargin;
-    constexpr int row = 32;
+    constexpr int row = kInputHeight;
     constexpr int gap = kControlGap;
     constexpr int headerHeight = 70;
     MoveWindow(GetDlgItem(window, kHeadingLabel), margin, margin, width - 2 * margin, 34, TRUE);
