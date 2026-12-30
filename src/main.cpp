@@ -38,6 +38,7 @@ constexpr int kTranscriptLabel = 117;
 constexpr int kComposeLabel = 118;
 constexpr int kStatusLabel = 119;
 constexpr int kDraftCountLabel = 120;
+constexpr int kConnectionLabel = 122;
 constexpr UINT kSetCueBanner = 0x1501;
 constexpr int kNameLabel = 109;
 constexpr int kHostLabel = 110;
@@ -475,6 +476,8 @@ void CreateControls(HWND window) {
     HWND heading = control(0, L"STATIC", L"OS Chat Systems", WS_CHILD | WS_VISIBLE, kHeadingLabel);
     if (g_titleFont) SendMessageW(heading, WM_SETFONT, reinterpret_cast<WPARAM>(g_titleFont), TRUE);
     control(0, L"STATIC", L"Network sockets  /  Local shared memory", WS_CHILD | WS_VISIBLE, kSubtitleLabel);
+    HWND connectionHeading = control(0, L"STATIC", L"Connection", WS_CHILD | WS_VISIBLE, kConnectionLabel);
+    if (g_sectionFont) SendMessageW(connectionHeading, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
     control(0, L"STATIC", L"Name", WS_CHILD | WS_VISIBLE, kNameLabel);
     g_nameEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"Guest", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kNameEdit);
     SendMessageW(g_nameEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Your name"));
