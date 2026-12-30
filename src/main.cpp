@@ -640,6 +640,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         const bool nearLimit = reinterpret_cast<HWND>(lParam) == g_draftCount && g_messageEdit && GetWindowTextLengthW(g_messageEdit) >= 850;
         const bool connectionLabel = reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kConnectionLabel);
         SetTextColor(dc, nearLimit ? kAccentColor : (field || heading || statusLabel || connectionLabel) ? kTextColor : kMutedColor);
+        if (reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kSubtitleLabel)) SetTextColor(dc, kAccentColor);
         SetBkColor(dc, field ? kFieldColor : kCanvasColor);
         HBRUSH brush = field ? g_fieldBrush : g_canvasBrush;
         if (brush) return reinterpret_cast<LRESULT>(brush);
