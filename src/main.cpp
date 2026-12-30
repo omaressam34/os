@@ -506,7 +506,7 @@ void CreateControls(HWND window) {
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     SendMessageW(g_messageEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
-    SendMessageW(g_messageEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Type a message..."));
+    SendMessageW(g_messageEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Write a message..."));
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kClearButton);
     control(0, L"BUTTON", L"Copy view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kCopyButton);
