@@ -648,7 +648,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_GETMINMAXINFO: {
         auto* info = reinterpret_cast<MINMAXINFO*>(lParam);
         info->ptMinTrackSize.x = 720;
-        info->ptMinTrackSize.y = 500;
+        info->ptMinTrackSize.y = 560;
         return 0;
     }
     case WM_COMMAND:
