@@ -457,6 +457,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     SetTextColor(dc, disabled ? kMutedColor : primary && !pressed && !hovered ? kPrimaryText : kTextColor);
     HFONT font = g_uiFont ? g_uiFont : static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     HGDIOBJ oldFont = SelectObject(dc, font);
+    InflateRect(&bounds, -4, 0);
     DrawTextW(dc, caption, -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(dc, oldFont);
     if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
