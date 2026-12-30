@@ -520,7 +520,7 @@ void LayoutControls(HWND window) {
     constexpr int margin = kPageMargin;
     constexpr int row = kInputHeight;
     constexpr int gap = kControlGap;
-    constexpr int headerHeight = 70;
+    constexpr int headerHeight = 76;
     MoveWindow(GetDlgItem(window, kHeadingLabel), margin, margin, width - 2 * margin, 34, TRUE);
     MoveWindow(GetDlgItem(window, kSubtitleLabel), margin, margin + 36, width - 2 * margin, 22, TRUE);
     const int sectionY = margin + headerHeight;
