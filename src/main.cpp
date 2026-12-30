@@ -500,7 +500,7 @@ void CreateControls(HWND window) {
     g_conversationCount = control(0, L"STATIC", L"0 messages", WS_CHILD | WS_VISIBLE, 121);
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
                            ES_READONLY | WS_VSCROLL | WS_TABSTOP, kTranscript);
-    SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(8, 8));
+    SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
     control(0, L"STATIC", L"Message  /  Enter to send  /  Esc to clear", WS_CHILD | WS_VISIBLE, kComposeLabel);
     g_draftCount = control(0, L"STATIC", L"0 / 900", WS_CHILD | WS_VISIBLE | SS_RIGHT, kDraftCountLabel);
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
