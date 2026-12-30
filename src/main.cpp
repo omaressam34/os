@@ -526,7 +526,7 @@ void LayoutControls(HWND window) {
     const int sectionY = margin + headerHeight;
     MoveWindow(GetDlgItem(window, kConnectionLabel), margin, sectionY, 180, 22, TRUE);
     const int labelY = sectionY + 26;
-    MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + 5, 38, 20, TRUE);
+    MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + (row - 20) / 2, 42, 20, TRUE);
     MoveWindow(g_nameEdit, margin + 46, labelY, 116, row, TRUE);
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 176, labelY + 5, 94, 20, TRUE);
     MoveWindow(g_hostEdit, margin + 274, labelY, 154, row, TRUE);
