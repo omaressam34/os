@@ -487,7 +487,7 @@ void CreateControls(HWND window) {
     g_hostEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"127.0.0.1", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kHostEdit);
     SendMessageW(g_hostEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Server IP or hostname"));
     SendMessageW(g_hostEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(6, 6));
-    control(0, L"STATIC", L"Port: 5050", WS_CHILD | WS_VISIBLE, kPortLabel);
+    control(0, L"STATIC", L"TCP port 5050", WS_CHILD | WS_VISIBLE, kPortLabel);
     control(0, L"BUTTON", L"Start TCP Server", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kServerButton);
     control(0, L"BUTTON", L"Connect", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kConnectButton);
     control(0, L"BUTTON", L"Open Shared Memory Chat", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, kSharedButton);
