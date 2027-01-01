@@ -461,6 +461,25 @@ void CreateInterfaceResources() {
     g_fieldBrush = CreateSolidBrush(kFieldColor);
 }
 
+WNDPROC g_buttonProcedure = nullptr;
+constexpr wchar_t kButtonHoverProperty[] = L"OSChatButtonHover";
+
+LRESULT CALLBACK ButtonProcedure(HWND button, UINT message, WPARAM wParam, LPARAM lParam) {
+    if (message == WM_MOUSEMOVE && !GetPropW(button, kButtonHoverProperty)) {
+        TRACKMOUSEEVENT tracking{sizeof(TRACKMOUSEEVENT), TME_LEAVE, button, 0};
+        if (TrackMouseEvent(&tracking)) {
+            SetPropW(button, kButtonHoverProperty, reinterpret_cast<HANDLE>(1));
+            InvalidateRect(button, nullptr, FALSE);
+        }
+    } else if (message == WM_MOUSELEAVE) {
+        RemovePropW(button, kButtonHoverProperty);
+        InvalidateRect(button, nullptr, FALSE);
+    } else if (message == WM_NCDESTROY) {
+        RemovePropW(button, kButtonHoverProperty);
+    }
+    return CallWindowProcW(g_buttonProcedure, button, message, wParam, lParam);
+}
+
 void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     HDC dc = item.hDC;
     RECT bounds = item.rcItem;
