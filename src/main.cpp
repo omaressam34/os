@@ -518,7 +518,8 @@ void CreateControls(HWND window) {
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
                            ES_READONLY | WS_VSCROLL | WS_TABSTOP, kTranscript);
     SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
-    control(0, L"STATIC", L"Message  /  Enter to send  /  Esc to clear", WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS, kComposeLabel);
+    HWND composeHeading = control(0, L"STATIC", L"Message  /  Enter to send  /  Esc to clear", WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS, kComposeLabel);
+    if (g_sectionFont) SendMessageW(composeHeading, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
     g_draftCount = control(0, L"STATIC", L"0 / 900 chars", WS_CHILD | WS_VISIBLE | SS_RIGHT, kDraftCountLabel);
     g_messageEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kMessageEdit);
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
