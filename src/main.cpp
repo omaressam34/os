@@ -170,7 +170,16 @@ void AppendLine(const std::wstring& line) {
 }
 
 void SetStatus(const std::wstring& text) {
+    const bool warning = text.find(L"failed") != std::wstring::npos ||
+                         text.find(L"Could not") != std::wstring::npos ||
+                         text.find(L"busy") != std::wstring::npos;
+    const bool success = text.find(L"Connected") != std::wstring::npos ||
+                         text.find(L"listening") != std::wstring::npos ||
+                         text.find(L"active") != std::wstring::npos ||
+                         text.find(L"sent") != std::wstring::npos;
+    g_statusColor = warning ? kWarningColor : success ? kSuccessColor : kMutedColor;
     SetWindowTextW(g_status, text.c_str());
+    InvalidateRect(g_status, nullptr, TRUE);
 }
 
 void RemoveClient(SOCKET client) {
@@ -667,6 +676,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         const bool connectionLabel = reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kConnectionLabel);
         SetTextColor(dc, nearLimit ? kAccentColor : (field || heading || statusLabel || connectionLabel) ? kTextColor : kMutedColor);
         if (reinterpret_cast<HWND>(lParam) == GetDlgItem(window, kSubtitleLabel)) SetTextColor(dc, kAccentColor);
+        if (reinterpret_cast<HWND>(lParam) == g_status) SetTextColor(dc, g_statusColor);
         SetBkColor(dc, field ? kFieldColor : kCanvasColor);
         HBRUSH brush = field ? g_fieldBrush : g_canvasBrush;
         if (brush) return reinterpret_cast<LRESULT>(brush);
