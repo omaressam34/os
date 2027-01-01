@@ -561,7 +561,7 @@ void CreateControls(HWND window) {
     g_status = control(0, L"STATIC", L"Start a TCP server, connect to one, or open shared memory chat.", WS_CHILD | WS_VISIBLE | SS_ENDELLIPSIS, 0);
     HWND conversationHeading = control(0, L"STATIC", L"Conversation", WS_CHILD | WS_VISIBLE, kTranscriptLabel);
     if (g_sectionFont) SendMessageW(conversationHeading, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
-    g_conversationCount = control(0, L"STATIC", L"0 messages", WS_CHILD | WS_VISIBLE, 121);
+    g_conversationCount = control(0, L"STATIC", L"No messages yet", WS_CHILD | WS_VISIBLE, 121);
     g_transcript = control(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL |
                            ES_READONLY | WS_VSCROLL | WS_TABSTOP, kTranscript);
     SendMessageW(g_transcript, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
@@ -805,7 +805,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             g_lineCount = 0;
             EnableWindow(GetDlgItem(window, kClearButton), FALSE);
             EnableWindow(GetDlgItem(window, kCopyButton), FALSE);
-            SetWindowTextW(g_conversationCount, L"0 messages");
+            SetWindowTextW(g_conversationCount, L"No messages yet");
             SetStatus(L"Conversation view cleared.");
             SetFocus(g_messageEdit);
             return 0;
