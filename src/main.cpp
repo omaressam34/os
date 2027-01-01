@@ -551,7 +551,7 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + (row - 20) / 2, 42, 20, TRUE);
     MoveWindow(g_nameEdit, margin + 50, labelY, 132, row, TRUE);
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 198, labelY + (row - 20) / 2, 94, 20, TRUE);
-    const int hostWidth = std::max(170, width - 2 * margin - 390);
+    const int hostWidth = (std::max)(170, width - 2 * margin - 390);
     MoveWindow(g_hostEdit, margin + 298, labelY, hostWidth, row, TRUE);
     MoveWindow(GetDlgItem(window, kPortLabel), margin + 310 + hostWidth, labelY + (row - 20) / 2, 75, 20, TRUE);
     const int buttonY = labelY + row + gap + kSectionGap;
@@ -568,7 +568,7 @@ void LayoutControls(HWND window) {
     const int transcriptY = buttonY + 118;
     const int bottomRow = 50;
     const int composerY = height - bottomRow - margin;
-    MoveWindow(GetDlgItem(window, kComposeLabel), margin, composerY - 28, std::max(120, width - 2 * margin - 250), 20, TRUE);
+    MoveWindow(GetDlgItem(window, kComposeLabel), margin, composerY - 28, (std::max)(120, width - 2 * margin - 250), 20, TRUE);
     MoveWindow(g_draftCount, width - margin - 110, composerY - 28, 110, 20, TRUE);
     MoveWindow(GetDlgItem(window, kClearDraftButton), width - margin - 238, composerY - 32, 118, 26, TRUE);
     MoveWindow(g_transcript, margin, transcriptY, width - 2 * margin, height - transcriptY - bottomRow - margin - 28, TRUE);
@@ -878,7 +878,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             continue;
         }
         if (message.message == WM_KEYDOWN && message.wParam == VK_F1) {
-            MessageBoxW(window, L"Enter sends a message. Escape clears the draft.\nCtrl+M focuses the message input.\nCtrl+N selects the name.\nCtrl+H selects the server address.\nCtrl+C copies the transcript.", L"Chat keyboard help", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(window, L"Enter sends a message. Escape clears the draft.\nCtrl+M focuses the message input.\nCtrl+N selects the name.\nCtrl+H selects the server address.\nCtrl+C copies the transcript when outside a text field.\nCtrl+L clears the transcript.\nCtrl+Shift+Backspace clears the draft.", L"Chat keyboard help", MB_OK | MB_ICONINFORMATION);
             continue;
         }
         if (message.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && message.wParam == 'M') {
