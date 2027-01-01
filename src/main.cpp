@@ -503,6 +503,7 @@ void CreateControls(HWND window) {
     SendMessageW(g_nameEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(9, 9));
     control(0, L"STATIC", L"Server address", WS_CHILD | WS_VISIBLE, kHostLabel);
     g_hostEdit = control(WS_EX_CLIENTEDGE, L"EDIT", L"127.0.0.1", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, kHostEdit);
+    SendMessageW(g_hostEdit, EM_SETLIMITTEXT, 253, 0);
     SendMessageW(g_hostEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Server IP or hostname"));
     SendMessageW(g_hostEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(9, 9));
     control(0, L"STATIC", L"TCP port 5050", WS_CHILD | WS_VISIBLE, kPortLabel);
