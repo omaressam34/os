@@ -524,7 +524,7 @@ void CreateControls(HWND window) {
     SendMessageW(g_messageEdit, EM_SETLIMITTEXT, 900, 0);
     SendMessageW(g_messageEdit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(12, 12));
     SendMessageW(g_messageEdit, kSetCueBanner, FALSE, reinterpret_cast<LPARAM>(L"Write a message..."));
-    control(0, L"BUTTON", L"Clear draft", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kClearDraftButton);
+    control(0, L"BUTTON", L"Clear draft (Esc)", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kClearDraftButton);
     control(0, L"BUTTON", L"Send", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kSendButton);
     control(0, L"BUTTON", L"Clear view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kClearButton);
     control(0, L"BUTTON", L"Copy view", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW | WS_DISABLED, kCopyButton);
