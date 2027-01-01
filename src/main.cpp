@@ -145,13 +145,21 @@ void AppendLine(const std::wstring& line) {
         const std::wstring count = std::to_wstring(g_lineCount) + (g_lineCount == 1 ? L" message" : L" messages");
         SetWindowTextW(g_conversationCount, count.c_str());
     }
+    SCROLLINFO scroll{};
+    scroll.cbSize = sizeof(scroll);
+    scroll.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
+    const bool hasScroll = GetScrollInfo(g_transcript, SB_VERT, &scroll) != FALSE;
+    const bool atBottom = !hasScroll || scroll.nPos + static_cast<int>(scroll.nPage) >= scroll.nMax + 1;
+    const LRESULT firstVisible = SendMessageW(g_transcript, EM_GETFIRSTVISIBLELINE, 0, 0);
     DWORD selectionStart = 0, selectionEnd = 0;
     SendMessageW(g_transcript, EM_GETSEL, reinterpret_cast<WPARAM>(&selectionStart), reinterpret_cast<LPARAM>(&selectionEnd));
     const int end = GetWindowTextLengthW(g_transcript);
     SendMessageW(g_transcript, EM_SETSEL, end, end);
     SendMessageW(g_transcript, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>((line + L"\r\n").c_str()));
-    if (selectionStart != selectionEnd) {
+    if (selectionStart != selectionEnd || !atBottom) {
         SendMessageW(g_transcript, EM_SETSEL, selectionStart, selectionEnd);
+        const LRESULT current = SendMessageW(g_transcript, EM_GETFIRSTVISIBLELINE, 0, 0);
+        SendMessageW(g_transcript, EM_LINESCROLL, 0, firstVisible - current);
     } else {
         SendMessageW(g_transcript, EM_SCROLLCARET, 0, 0);
     }
