@@ -565,7 +565,7 @@ void LayoutControls(HWND window) {
     const int transcriptY = buttonY + 118;
     const int bottomRow = 50;
     const int composerY = height - bottomRow - margin;
-    MoveWindow(GetDlgItem(window, kComposeLabel), margin, composerY - 28, 300, 20, TRUE);
+    MoveWindow(GetDlgItem(window, kComposeLabel), margin, composerY - 28, std::max(120, width - 2 * margin - 250), 20, TRUE);
     MoveWindow(g_draftCount, width - margin - 110, composerY - 28, 110, 20, TRUE);
     MoveWindow(GetDlgItem(window, kClearDraftButton), width - margin - 238, composerY - 32, 118, 26, TRUE);
     MoveWindow(g_transcript, margin, transcriptY, width - 2 * margin, height - transcriptY - bottomRow - margin - 28, TRUE);
