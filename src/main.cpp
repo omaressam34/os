@@ -453,6 +453,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     HDC dc = item.hDC;
     RECT bounds = item.rcItem;
     const bool primary = item.CtlID == kSendButton;
+    const bool compact = item.CtlID == kClearDraftButton || item.CtlID == kHelpButton || item.CtlID == kCopyButton || item.CtlID == kClearButton;
     const bool disabled = (item.itemState & ODS_DISABLED) != 0;
     const bool pressed = (item.itemState & ODS_SELECTED) != 0;
     const bool hovered = (item.itemState & ODS_HOTLIGHT) != 0;
@@ -463,7 +464,7 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     HGDIOBJ oldPen = SelectObject(dc, pen ? pen : GetStockObject(DC_PEN));
     if (!brush) SetDCBrushColor(dc, fill);
     if (!pen) SetDCPenColor(dc, kButtonBorder);
-    RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, 12, 12);
+    RoundRect(dc, bounds.left, bounds.top, bounds.right, bounds.bottom, compact ? 8 : 12, compact ? 8 : 12);
     SelectObject(dc, oldPen);
     SelectObject(dc, oldBrush);
     if (pen) DeleteObject(pen);
