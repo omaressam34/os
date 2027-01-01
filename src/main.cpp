@@ -487,7 +487,8 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     const bool compact = item.CtlID == kClearDraftButton || item.CtlID == kHelpButton || item.CtlID == kCopyButton || item.CtlID == kClearButton;
     const bool disabled = (item.itemState & ODS_DISABLED) != 0;
     const bool pressed = (item.itemState & ODS_SELECTED) != 0;
-    const bool hovered = (item.itemState & ODS_HOTLIGHT) != 0;
+    const bool hovered = !disabled && (GetPropW(item.hwndItem, kButtonHoverProperty) != nullptr ||
+                                       (item.itemState & ODS_HOTLIGHT) != 0);
     const COLORREF fill = disabled ? kFieldColor : pressed ? kPressedColor : hovered ? kHoverColor : primary ? kPrimaryColor : kButtonColor;
     HBRUSH brush = CreateSolidBrush(fill);
     HPEN pen = CreatePen(PS_SOLID, primary && !disabled ? 2 : 1, primary && !disabled ? kAccentColor : kButtonBorder);
