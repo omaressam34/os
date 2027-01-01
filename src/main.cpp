@@ -511,8 +511,17 @@ void DrawInterfaceButton(const DRAWITEMSTRUCT& item) {
     DrawTextW(dc, caption, -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
     SelectObject(dc, oldFont);
     if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
-        InflateRect(&bounds, -6, -6);
-        DrawFocusRect(dc, &bounds);
+        RECT focus = item.rcItem;
+        InflateRect(&focus, -4, -4);
+        HPEN focusPen = CreatePen(PS_DOT, 1, primary ? kPrimaryText : kAccentColor);
+        if (focusPen) {
+            HGDIOBJ previousPen = SelectObject(dc, focusPen);
+            HGDIOBJ previousBrush = SelectObject(dc, GetStockObject(NULL_BRUSH));
+            RoundRect(dc, focus.left, focus.top, focus.right, focus.bottom, 8, 8);
+            SelectObject(dc, previousBrush);
+            SelectObject(dc, previousPen);
+            DeleteObject(focusPen);
+        }
     }
 }
 
