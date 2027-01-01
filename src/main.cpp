@@ -520,6 +520,10 @@ void CreateControls(HWND window) {
     auto control = [&](DWORD exStyle, const wchar_t* type, const wchar_t* text, DWORD style, int id) {
         HWND handle = CreateWindowExW(exStyle, type, text, style, 0, 0, 0, 0, window,
                                       reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), nullptr, nullptr);
+        if (handle && lstrcmpW(type, L"BUTTON") == 0) {
+            const auto previous = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(handle, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(ButtonProcedure)));
+            if (previous) g_buttonProcedure = previous;
+        }
         SendMessageW(handle, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
         return handle;
     };
