@@ -734,6 +734,9 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
         return 0;
     }
     case WM_COMMAND:
+        if (HIWORD(wParam) == EN_SETFOCUS && (LOWORD(wParam) == kHostEdit || LOWORD(wParam) == kNameEdit)) {
+            SendMessageW(reinterpret_cast<HWND>(lParam), EM_SETSEL, 0, -1);
+        }
         if (LOWORD(wParam) == kMessageEdit && HIWORD(wParam) == EN_CHANGE && g_draftCount) {
             const std::wstring count = std::to_wstring(GetWindowTextLengthW(g_messageEdit)) + L" / 900 chars";
             EnableWindow(GetDlgItem(window, kSendButton), GetWindowTextLengthW(g_messageEdit) > 0);
