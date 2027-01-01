@@ -865,7 +865,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
             continue;
         }
         if (message.message == WM_KEYDOWN && message.hwnd == g_messageEdit && message.wParam == VK_ESCAPE) {
-            SetWindowTextW(g_messageEdit, L"");
+            SendMessageW(window, WM_COMMAND, MAKEWPARAM(kClearDraftButton, BN_CLICKED), 0);
             continue;
         }
         if (message.message == WM_KEYDOWN && message.wParam == VK_F1) {
