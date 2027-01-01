@@ -758,6 +758,10 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
             SetStatus(L"Conversation view cleared.");
             SetFocus(g_messageEdit);
             return 0;
+        case kClearDraftButton:
+            SetWindowTextW(g_messageEdit, L"");
+            SetFocus(g_messageEdit);
+            return 0;
         case kSendButton: {
             const std::wstring text = WindowText(g_messageEdit);
             const std::wstring sender = WindowText(g_nameEdit);
