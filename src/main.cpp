@@ -679,6 +679,7 @@ LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_SIZE:
         if (wParam == SIZE_MINIMIZED) return 0;
         LayoutControls(window);
+        InvalidateRect(window, nullptr, TRUE);
         return 0;
     case WM_GETMINMAXINFO: {
         auto* info = reinterpret_cast<MINMAXINFO*>(lParam);
