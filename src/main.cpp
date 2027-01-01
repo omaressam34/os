@@ -145,10 +145,16 @@ void AppendLine(const std::wstring& line) {
         const std::wstring count = std::to_wstring(g_lineCount) + (g_lineCount == 1 ? L" message" : L" messages");
         SetWindowTextW(g_conversationCount, count.c_str());
     }
+    DWORD selectionStart = 0, selectionEnd = 0;
+    SendMessageW(g_transcript, EM_GETSEL, reinterpret_cast<WPARAM>(&selectionStart), reinterpret_cast<LPARAM>(&selectionEnd));
     const int end = GetWindowTextLengthW(g_transcript);
     SendMessageW(g_transcript, EM_SETSEL, end, end);
     SendMessageW(g_transcript, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>((line + L"\r\n").c_str()));
-    SendMessageW(g_transcript, EM_SCROLLCARET, 0, 0);
+    if (selectionStart != selectionEnd) {
+        SendMessageW(g_transcript, EM_SETSEL, selectionStart, selectionEnd);
+    } else {
+        SendMessageW(g_transcript, EM_SCROLLCARET, 0, 0);
+    }
 }
 
 void SetStatus(const std::wstring& text) {
