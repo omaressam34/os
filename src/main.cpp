@@ -548,8 +548,9 @@ void LayoutControls(HWND window) {
     MoveWindow(GetDlgItem(window, kNameLabel), margin, labelY + (row - 20) / 2, 42, 20, TRUE);
     MoveWindow(g_nameEdit, margin + 50, labelY, 132, row, TRUE);
     MoveWindow(GetDlgItem(window, kHostLabel), margin + 198, labelY + (row - 20) / 2, 94, 20, TRUE);
-    MoveWindow(g_hostEdit, margin + 298, labelY, 170, row, TRUE);
-    MoveWindow(GetDlgItem(window, kPortLabel), margin + 480, labelY + (row - 20) / 2, 75, 20, TRUE);
+    const int hostWidth = std::max(170, width - 2 * margin - 390);
+    MoveWindow(g_hostEdit, margin + 298, labelY, hostWidth, row, TRUE);
+    MoveWindow(GetDlgItem(window, kPortLabel), margin + 310 + hostWidth, labelY + (row - 20) / 2, 75, 20, TRUE);
     const int buttonY = labelY + row + gap + kSectionGap;
     MoveWindow(GetDlgItem(window, kServerButton), margin, buttonY, 160, 38, TRUE);
     MoveWindow(GetDlgItem(window, kConnectButton), margin + 170, buttonY, 108, 38, TRUE);
